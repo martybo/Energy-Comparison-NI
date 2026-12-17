@@ -21,16 +21,27 @@ on:
     # The day after the source monitor's own checks, so a change it has
     # already recorded is extracted on the next run rather than racing it.
     - cron: '41 7 2,16 * *'
+  # The manual route, for when the live site refuses the automated download:
+  # uploading the two Consumer Council PDFs to manual-source/ on the default
+  # branch runs the extraction on them. See manual-source/README.md.
+  push:
+    branches: [main]
+    paths:
+      - 'manual-source/*.pdf'
   workflow_dispatch:
     inputs:
-      use_fixtures:
-        description: 'Read the committed text-item fixtures instead of the live site (for exercising the workflow itself)'
-        type: boolean
-        default: false
+      source:
+        description: 'Where to read the PDFs from: live (download from the Consumer Council site), manual (the PDFs uploaded to manual-source/), or fixtures (the committed text items, for exercising the workflow itself)'
+        type: choice
+        options: [live, manual, fixtures]
+        default: live
 
 permissions:
   contents: write
   pull-requests: write
+  # To open the "upload the PDFs manually" issue when the live download is
+  # refused.
+  issues: write
 
 concurrency:
   group: tariff-extraction
@@ -57,16 +68,35 @@ jobs:
       - name: Run the test suite
         run: npm test
 
+      # A schedule reads the live site, an upload to manual-source/ reads the
+      # uploaded PDFs, and a manual run reads whatever was chosen.
+      - name: Choose the source
+        id: source
+        env:
+          EVENT: ${{ github.event_name }}
+          CHOSEN: ${{ inputs.source }}
+        run: |
+          case "$EVENT" in
+            schedule) source=live ;;
+            push) source=manual ;;
+            *) source=${CHOSEN:-live} ;;
+          esac
+          echo "source=$source" >> "$GITHUB_OUTPUT"
+          echo "Reading the tariff PDFs from: $source"
+
       - name: Extract, map and reconcile
         id: run
+        env:
+          SOURCE: ${{ steps.source.outputs.source }}
         run: |
           set -o pipefail
           mkdir -p candidate
-          if [ "${{ inputs.use_fixtures }}" = "true" ]; then
-            node scripts/extract/run-pipeline.mjs --out candidate | tee candidate/console.log
-          else
-            node scripts/extract/run-pipeline.mjs --out candidate --live | tee candidate/console.log
-          fi
+          case "$SOURCE" in
+            live) node scripts/extract/run-pipeline.mjs --out candidate --live | tee candidate/console.log ;;
+            manual) node scripts/extract/run-pipeline.mjs --out candidate --manual manual-source | tee candidate/console.log ;;
+            fixtures) node scripts/extract/run-pipeline.mjs --out candidate | tee candidate/console.log ;;
+            *) echo "::error::Unknown source '$SOURCE'"; exit 1 ;;
+          esac
 
       # Always kept, including on a failed run: the console log and whatever
       # reconciliation was produced are what a person needs to see first.
@@ -88,7 +118,8 @@ jobs:
           echo "review_only=$(jq -r '.review_only_families | join(",")' candidate/outcome.json)" >> "$GITHUB_OUTPUT"
           # Unique per run and attempt: a new candidate never builds on a
           # branch an earlier, closed or abandoned candidate left behind.
-          echo "branch=candidate/tariffs-$(date -u +%Y-%m-%d)-${outcome}-run${{ github.run_number }}-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
+          suffix=""; [ "${{ steps.source.outputs.source }}" = "manual" ] && suffix="-manual"
+          echo "branch=candidate/tariffs-$(date -u +%Y-%m-%d)-${outcome}${suffix}-run${{ github.run_number }}-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
           {
             echo "## Outcome: \`$outcome\`"
             echo
@@ -103,6 +134,7 @@ jobs:
           DATA_FAMILIES: ${{ steps.outcome.outputs.data_families }}
           REVIEW_ONLY: ${{ steps.outcome.outputs.review_only }}
           BRANCH: ${{ steps.outcome.outputs.branch }}
+          SOURCE: ${{ steps.source.outputs.source }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
@@ -201,7 +233,7 @@ jobs:
             # never in a candidate branch.
             git push --force-with-lease="$BRANCH:origin/$BRANCH" origin "$BRANCH"
             {
-              printf '%s\n\n' "Re-ran the extraction ([run]($RUN_URL)): outcome \`${OUTCOME}\`. This candidate has been rebuilt from this run. Tests on the candidate tree: **${tests_summary}**."
+              printf '%s\n\n' "Re-ran the extraction ([run]($RUN_URL), source: ${SOURCE}): outcome \`${OUTCOME}\`. This candidate has been rebuilt from this run. Tests on the candidate tree: **${tests_summary}**."
               cat candidate/summary.md
             } > pr-comment.md
             gh pr comment "$existing" --body-file pr-comment.md
@@ -218,6 +250,9 @@ jobs:
               printf '%s\n\n' "Note: the **${REVIEW_ONLY}** table is blocked on an unresolved question and contributes no data to this candidate; its reconciliation is in the [run's artefact]($RUN_URL). Only ${DATA_FAMILIES} is proposed for publication." >> pr-body.md
             fi
           fi
+          if [ "$SOURCE" = "manual" ]; then
+            printf '%s\n\n' "**Read from manually uploaded PDFs**, not downloaded by the workflow: \`manual-source/economy7.pdf\` and \`manual-source/standard.pdf\` as of commit ${GITHUB_SHA}. Before merging, check that they are the current Consumer Council tables — the date each one states is in the summary below. Their content hashes are recorded in the provenance under \`docs/\`." >> pr-body.md
+          fi
           printf '%s\n\n' "**Tested before opening:** the full suite passed on exactly this tree — ${tests_summary} ([run]($RUN_URL)). Pull requests opened by this workflow trigger no CI of their own, so this is the test result for this candidate." >> pr-body.md
           cat candidate/summary.md >> pr-body.md
           printf '\n%s\n' '<!-- Opened by .github/workflows/tariff-extraction.yml. Never auto-merged. -->' >> pr-body.md
@@ -229,4 +264,41 @@ jobs:
             --body-file pr-body.md; then
             echo "::error title=Candidate pull request not opened::The branch $BRANCH is pushed and this run's artifacts are uploaded, so nothing the extraction produced is lost. If the message above is \"GitHub Actions is not permitted to create or approve pull requests\", enable Settings -> Actions -> General -> Workflow permissions -> \"Allow GitHub Actions to create and approve pull requests\". The workflow already requests pull-requests: write, which is necessary but not sufficient on its own. Re-run this workflow afterwards."
             exit 1
+          fi
+
+      # The live site can refuse the download (since December 2026 it answers
+      # GitHub's runners with HTTP 403). The workflow still fails, so the run
+      # is red, but it also says what to do next, in an issue a person is
+      # notified of: download the two PDFs and upload them to manual-source/.
+      # One open issue at a time; later refusals comment on it. A person
+      # closes it once the manual update is done.
+      - name: Ask for a manual upload when the live download is refused
+        if: failure() && steps.source.outputs.source == 'live' && hashFiles('candidate/outcome.json') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          UPLOAD_URL: ${{ github.server_url }}/${{ github.repository }}/upload/${{ github.ref_name }}/manual-source
+          HOWTO_URL: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.ref_name }}/manual-source/README.md
+        run: |
+          set -euo pipefail
+          if [ "$(jq -r '.outcome' candidate/outcome.json)" != "source_unavailable" ]; then
+            echo "The run failed for a reason other than the download; no manual-upload request."
+            exit 0
+          fi
+          title='Automatic tariff download refused — upload the PDFs manually'
+          reasons=$(jq -r '.families[] | "- **\(.family)**: \(.reason)"' candidate/outcome.json)
+          {
+            printf '%s\n\n' "The [scheduled extraction]($RUN_URL) could not download the Consumer Council PDFs, so the published tariffs have not been checked against the current tables."
+            printf '%s\n\n' "$reasons"
+            printf '%s\n\n' "**To update by hand** (full steps in [manual-source/README.md]($HOWTO_URL)):"
+            printf '%s\n' '1. Open the [Economy 7 table](https://www.consumercouncil.org.uk/consumers/help-consumers/electricity-oil-and-gas/switching-electricity-or-gas-supplier/economy-7) and the [24-hour table](https://www.consumercouncil.org.uk/consumers/help-consumers/electricity-oil-and-gas/switching-electricity-or-gas-supplier/electricity-price-comparison-table), and download each one with **View PDF**.'
+            printf '%s\n' '2. Rename them `economy7.pdf` and `standard.pdf`.'
+            printf '%s\n\n' "3. [Upload both to manual-source/]($UPLOAD_URL) and commit to \`${GITHUB_REF_NAME}\`. The extraction then runs on them by itself and opens a pull request if anything changed."
+            printf '%s\n' 'Close this issue once the manual update is done.'
+          } > manual-request.md
+          existing=$(gh issue list --state open --search "\"$title\" in:title" --json number,title --jq ".[] | select(.title == \"$title\") | .number" | head -n1)
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file manual-request.md
+          else
+            gh issue create --title "$title" --body-file manual-request.md
           fi

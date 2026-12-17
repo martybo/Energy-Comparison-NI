@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -194,4 +194,69 @@ test('the published dataset is read through its pointer, not a fixed name', () =
   copyFileSync(join(first, 'publish/data/latest-standard.json'), join(cwd, 'data/latest-standard.json'));
   const { outcome } = run(out(), [], cwd);
   assert.equal(outcome.families.find((f) => f.family === 'standard').outcome, 'unchanged');
+});
+
+// --- manually uploaded PDFs (when the live site refuses the download) -------
+
+/** Like run(), for runs that are expected to fail the workflow. */
+function runToFailure(dir, extra = [], cwd = workspace()) {
+  const result = spawnSync(process.execPath, ['scripts/extract/run-pipeline.mjs', '--out', dir, ...extra], { encoding: 'utf8', cwd });
+  return { status: result.status, stdout: result.stdout, stderr: result.stderr, outcome: JSON.parse(readFileSync(join(dir, 'outcome.json'), 'utf8')) };
+}
+
+test('a manual run with no uploaded PDFs fails, names the files it needs, and proposes nothing', () => {
+  const dir = out();
+  const uploads = mkdtempSync(join(tmpdir(), 'manual-'));
+  const { status, stdout, outcome } = runToFailure(dir, ['--manual', uploads]);
+  assert.equal(status, 1);
+  assert.equal(outcome.outcome, 'source_unavailable');
+  assert.deepEqual(outcome.data_update_families, []);
+  for (const family of outcome.families) {
+    assert.equal(family.outcome, 'source_unavailable');
+    assert.match(family.reason, /^MANUAL_PDF_MISSING: No (economy7|standard)\.pdf/);
+  }
+  assert.match(stdout, /economy7\.pdf and standard\.pdf/);
+  assert.equal(existsSync(join(dir, 'publish')), false);
+});
+
+test('a manual run says which PDFs it did find when they are misnamed', () => {
+  const uploads = mkdtempSync(join(tmpdir(), 'manual-'));
+  writeFileSync(join(uploads, '13469.pdf'), '%PDF-1.7\n');
+  const { outcome } = runToFailure(out(), ['--manual', uploads]);
+  assert.match(outcome.families[0].reason, /found: 13469\.pdf/);
+});
+
+test('an uploaded file that is not a PDF is refused, not read', () => {
+  const uploads = mkdtempSync(join(tmpdir(), 'manual-'));
+  writeFileSync(join(uploads, 'economy7.pdf'), '<html>Just a moment...</html>');
+  const { outcome } = runToFailure(out(), ['--manual', uploads]);
+  const economy7 = outcome.families.find((f) => f.family === 'economy7');
+  assert.equal(economy7.outcome, 'source_unavailable');
+  assert.match(economy7.reason, /^NOT_A_PDF/);
+  assert.deepEqual(outcome.data_update_families, []);
+});
+
+test('--live and --manual cannot be combined', () => {
+  const result = spawnSync(process.execPath, ['scripts/extract/run-pipeline.mjs', '--out', out(), '--live', '--manual', 'manual-source'], { encoding: 'utf8' });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /alternatives/);
+});
+
+test('a source dated before the published data is never proposed as an update', () => {
+  // Publish a later Standard dataset than the 12/09/2026 fixture, as if an old
+  // PDF had been uploaded after newer prices were already live.
+  const cwd = workspace();
+  const later = 'tariffs-standard-2026-11-16.json';
+  copyFileSync(join('data', later), join(cwd, 'data', later));
+  const pointer = JSON.parse(readFileSync(join(cwd, 'data/latest-standard.json'), 'utf8'));
+  writeFileSync(join(cwd, 'data/latest-standard.json'), JSON.stringify({ ...pointer, dataset: later }, null, 2) + '\n');
+
+  const dir = out();
+  const { status, outcome } = runToFailure(dir, [], cwd);
+  const standard = outcome.families.find((f) => f.family === 'standard');
+  assert.equal(status, 1);
+  assert.equal(standard.outcome, 'extraction_failed');
+  assert.match(standard.reason, /^SOURCE_OLDER_THAN_PUBLISHED: The source is dated 2026-09-12, earlier than the published/);
+  assert.deepEqual(outcome.data_update_families, []);
+  assert.equal(existsSync(join(dir, 'publish')), false, 'nothing older than the published data may reach publish/');
 });
