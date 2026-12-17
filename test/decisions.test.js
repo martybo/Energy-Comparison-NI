@@ -413,3 +413,26 @@ test('a report with recorded decisions does not claim none were needed', () => {
   assert.match(markdown, /2 recorded human decisions were applied/);
   assert.match(markdown, /source discrepancy recorded/);
 });
+
+// --- reverts_to ----------------------------------------------------------------
+
+const revertsTo = (decision) => ({
+  id: 'r',
+  kind: 'reverts_to',
+  family: 'ev',
+  match: { supplier: 'Firmus Energy', printed_tariff_name: 'Keypad EV Saver 7.5%', printed_payment_methods: ['prepayment'] },
+  decision,
+  evidence: { summary: 'x' },
+  decided_by: 'someone',
+  reason: 'why'
+});
+
+test('a reverts_to decision names a tariff id, or null for genuinely not known', () => {
+  assert.equal(decisionsForFamily({ decisions: [revertsTo({ reverts_to: 'firmus-energy-keypad-ev-standard' })] }, 'ev').length, 1);
+  assert.equal(decisionsForFamily({ decisions: [revertsTo({ reverts_to: null })] }, 'ev').length, 1);
+});
+
+test('a reverts_to decision that does not say what it reverts to is refused, not skipped', () => {
+  assert.throws(() => decisionsForFamily({ decisions: [revertsTo({})] }, 'ev'), /needs decision\.reverts_to/);
+  assert.throws(() => decisionsForFamily({ decisions: [revertsTo({ reverts_to: '' })] }, 'ev'), /must be a tariff id or null/);
+});

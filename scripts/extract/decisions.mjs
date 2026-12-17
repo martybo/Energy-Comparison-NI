@@ -25,13 +25,24 @@
  *     take which printed payment methods. It may assign one printed method to
  *     more than one name; that is recorded as a shared slot, not hidden.
  *
+ *   reverts_to — a fixed-term tariff the previous dataset does not hold, so
+ *     nothing can be carried forward, and the source never says what it
+ *     reverts to. A person states it: the id of a tariff in the same table,
+ *     or null to record that it is genuinely not known (the ongoing cost then
+ *     stays unknown, said openly, rather than holding the table back for a
+ *     fact nobody has). It is never applied to a product whose previous
+ *     record already holds a value: that is carried forward as before.
+ *
  * Any other kind is refused: a decision the mapper does not know how to
  * apply must not be silently ignored.
  */
 
 import { MappingError } from './mapping-error.mjs';
 
-export const DECISION_KINDS = ['identity', 'grouping'];
+export const DECISION_KINDS = ['identity', 'grouping', 'reverts_to'];
+
+/** The kinds that decide which products a printed row feeds. */
+export const ROW_RESOLUTION_KINDS = ['identity', 'grouping'];
 
 const normalise = (text) => String(text ?? '').replace(/\s+/g, ' ').trim();
 const sameSet = (a, b) => a.length === b.length && [...a].sort().join('|') === [...b].sort().join('|');
@@ -84,6 +95,16 @@ export function decisionsForFamily(file, familyId) {
         // wording becomes the name. A decision that renamed the product to
         // something the source does not print would be an inference.
         fail('decision.canonical_name must be exactly the printed tariff name');
+      }
+    }
+
+    if (decision.kind === 'reverts_to') {
+      if (typeof match.printed_tariff_name !== 'string' || match.printed_tariff_name === '') fail('needs match.printed_tariff_name');
+      if (!Object.prototype.hasOwnProperty.call(outcome, 'reverts_to')) {
+        fail('needs decision.reverts_to: the id of the tariff it reverts to, or null if that is genuinely not known');
+      }
+      if (outcome.reverts_to !== null && (typeof outcome.reverts_to !== 'string' || outcome.reverts_to.trim() === '')) {
+        fail('decision.reverts_to must be a tariff id or null');
       }
     }
 
@@ -143,13 +164,18 @@ export function decisionsForFamily(file, familyId) {
  */
 function namesMatch(decision, row) {
   const cell = normalise(row.tariff_name);
-  if (decision.kind === 'identity') return normalise(decision.match.printed_tariff_name) === cell;
+  if (decision.kind === 'identity' || decision.kind === 'reverts_to') return normalise(decision.match.printed_tariff_name) === cell;
   return permutations(decision.match.printed_tariff_names.map(normalise)).some((order) => order.join(' ') === cell);
 }
 
-/** The decision, if any, made about exactly this printed row. */
-export function decisionForRow(decisions, row) {
+/**
+ * The decision, if any, made about exactly this printed row. `kinds` limits
+ * which kinds are considered, so a row can carry both a decision about which
+ * product it is and one about what that product reverts to.
+ */
+export function decisionForRow(decisions, row, kinds = ROW_RESOLUTION_KINDS) {
   const matches = decisions.filter((decision) => {
+    if (!kinds.includes(decision.kind)) return false;
     const match = decision.match;
     if (match.supplier !== row.supplier) return false;
     if (!namesMatch(decision, row)) return false;

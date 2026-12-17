@@ -68,6 +68,25 @@ export const TABLE_SCHEMAS = {
       { field: 'standing_p_per_day', header: 'STANDING CHARGE PENCE PER DAY', kind: 'pence' }
     ]
   },
+  // The EV table prints exactly the Economy 7 columns. It is its own family
+  // (its own document, landing page and dataset), but read the same way.
+  ev: {
+    label: 'EV',
+    headers: [
+      'SUPPLIER',
+      'TARIFF NAME',
+      'PAYMENT & BILLING METHOD',
+      'DAY UNIT RATE PENCE PER UNIT/KWH',
+      'NIGHT UNIT RATE PENCE PER UNIT/KWH',
+      'STANDING CHARGE PENCE PER DAY',
+      'ADDITIONAL INFORMATION'
+    ],
+    rateFields: [
+      { field: 'day_p_per_kwh', header: 'DAY UNIT RATE PENCE PER UNIT/KWH', kind: 'pence' },
+      { field: 'night_p_per_kwh', header: 'NIGHT UNIT RATE PENCE PER UNIT/KWH', kind: 'pence' },
+      { field: 'standing_p_per_day', header: 'STANDING CHARGE PENCE PER DAY', kind: 'pence' }
+    ]
+  },
   standard: {
     label: 'Standard (24-hour)',
     headers: [

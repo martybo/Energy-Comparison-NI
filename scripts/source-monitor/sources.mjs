@@ -37,5 +37,16 @@ export const TARIFF_FAMILIES = [
       'https://www.consumercouncil.org.uk/consumers/help-consumers/electricity-oil-and-gas/switching-electricity-or-gas-supplier/electricity-price-comparison-table',
     pdfLinkPatterns: [/view\s*pdf/i],
     excludePatterns: [/archive/i, /historical/i, /previous/i, /\barchived\b/i]
+  },
+  // Added December 2026, when the Council began publishing EV tariffs in a
+  // table of their own. Checked live on 2026-12-17: same "View PDF" link to a
+  // /print/pdf/node/<id> endpoint as the other two pages.
+  {
+    id: 'ev',
+    label: 'EV',
+    landingPageUrl:
+      'https://www.consumercouncil.org.uk/consumers/help-consumers/electricity-oil-and-gas/switching-electricity-or-gas-supplier/ev-price',
+    pdfLinkPatterns: [/view\s*pdf/i],
+    excludePatterns: [/archive/i, /historical/i, /previous/i, /\barchived\b/i]
   }
 ];

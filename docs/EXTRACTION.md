@@ -353,6 +353,31 @@ resulting extra rate rows are the decision's, not the source's, so slot
 accounting shows them on their own line ("extra rate rows from one printed slot
 shared by a recorded decision") rather than reading them as slots gained.
 
+**`reverts_to`** — a fixed-term tariff for which nothing can be carried
+forward (it is new, or its previous record had no value), and the source does
+not say what it reverts to (`tier2_missing_for_new_product`,
+`tier2_missing_for_existing_product`). A person records it: the id of another
+tariff the same table currently prices, or `null` to record that it is
+genuinely not known. `null` publishes the tariff with its ongoing cost shown
+as unknown instead of holding the whole table back for a fact nobody has. It
+is anchored on the printed name and payment methods, like an identity
+decision. A target that is not another active tariff in the candidate is not
+applied (`decision_not_applicable`), and the field is tagged `human_decision`
+in provenance when it is. It never overrides a value carried forward.
+
+```json
+{
+  "id": "standard-firmus-keypad-anytime-saver-reverts-to",
+  "kind": "reverts_to",
+  "family": "standard",
+  "match": { "supplier": "Firmus Energy", "printed_tariff_name": "KeyPad Anytime Saver 25%", "printed_payment_methods": ["prepayment"] },
+  "decision": { "reverts_to": "firmus-energy-keypad-standard-24hr" },
+  "evidence": { "summary": "What the supplier says it reverts to, and where." },
+  "decided_by": "who, and when",
+  "reason": "why"
+}
+```
+
 A decision may also record a **source discrepancy** against a product: evidence
 from outside the Council's table that disagrees with what the Council prints.
 It is recorded in provenance and the reconciliation and never used to override
@@ -423,6 +448,38 @@ the real source rather than a remembered one:
 node scripts/extract/dump-text-items.mjs standard /tmp/standard.pdf
 ```
 
+## The EV table
+
+Since December 2026 the Council publishes EV tariffs in a table of their own
+([EV price comparison table](https://www.consumercouncil.org.uk/consumers/help-consumers/electricity-oil-and-gas/switching-electricity-or-gas-supplier/ev-price)).
+It prints exactly the Economy 7 columns (day rate, night rate, standing
+charge), so it is read with the same schema and mapped the same way, and its
+tariffs are `meter_type: "economy7"`. It is still a family of its own: its own
+landing page, monitor state, dataset (`data/tariffs-ev-<date>.json`), pointer
+(`data/latest-ev.json`) and documents (`docs/*-ev-<date>.*`).
+
+- **First run.** Until the first EV dataset is merged there is no pointer, so
+  every EV tariff is new and is compared against nothing. The candidate
+  creates the pointer. Tier 2 values cannot be carried forward for new
+  tariffs, so each fixed-term EV tariff needs a recorded `reverts_to` decision
+  before the table can publish.
+- **One name per payment method.** The EV table prints Share Energy's tariff as
+  two names in one row, each naming its own payment method. A new row like
+  that is not published under a run-together name: it is
+  `ambiguous_product_grouping` until a `grouping` decision records which name
+  takes which method.
+- **On the page.** `src/ev.js` adds the EV tariffs to the Economy 7 ranking,
+  labelled "EV tariff", with a switch to leave them out. Every EV result says
+  that its cheap-rate hours can differ from standard Economy 7 and that the
+  estimate applies the night share as entered, because no table states the
+  hours. The data banner gives the EV date too and takes the more serious of
+  the two staleness levels.
+- **Fixture.** `test/fixtures/consumer-council/ev-text-items.json` is **built,
+  not captured** (`build-ev-fixture.mjs`): the PDF could not be downloaded when
+  the table was added, so it reproduces the 17/12/2026 rows of the live landing
+  page in the Economy 7 PDF's layout. Replace it with a capture from
+  `dump-text-items.mjs` once a real EV PDF has been read.
+
 ## The workflow
 
 `.github/workflows/tariff-extraction.yml`, scheduled on the 2nd and 16th — the
@@ -478,8 +535,8 @@ with HTTP 403, so a scheduled run ends `source_unavailable`. It still fails,
 and it also opens one issue, *"Automatic tariff download refused — upload the
 PDFs manually"*. Later refusals comment on that issue rather than opening
 another. A person closes it when the update is done. The steps are in
-[`manual-source/README.md`](../manual-source/README.md): download both PDFs,
-name them `economy7.pdf` and `standard.pdf`, and upload them to
+[`manual-source/README.md`](../manual-source/README.md): download all three PDFs,
+name them `economy7.pdf`, `standard.pdf` and `ev.pdf`, and upload them to
 `manual-source/`.
 
 The upload runs the same pipeline with `--manual manual-source`. Nothing
@@ -487,7 +544,7 @@ downstream is different: the same table schemas, mapping, validator,
 reconciliation, outcome policy and candidate tests apply, and a change still
 only reaches `data/` through a reviewed merge. Differences:
 
-- Both files are required. A missing one is `source_unavailable`
+- All three files are required. A missing one is `source_unavailable`
   (`MANUAL_PDF_MISSING`), and the message lists the PDFs that were found, so a
   misnamed upload is easy to spot.
 - A file without the `%PDF-` signature is refused (`NOT_A_PDF`), as a download

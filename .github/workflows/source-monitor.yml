@@ -1,7 +1,7 @@
 name: Consumer Council source monitor
 
-# Phase 1 of tariff-update automation (issue #14): watches the two Consumer
-# Council landing pages for a new/changed current PDF and surfaces it for
+# Phase 1 of tariff-update automation (issue #14): watches the Consumer
+# Council landing pages (Economy 7, 24-hour and, since December 2026, EV) for a new/changed current PDF and surfaces it for
 # human review. It never touches data/ (the published tariff dataset) and
 # never opens a tariff-data PR — see docs/SOURCE-MONITORING.md.
 

@@ -84,6 +84,27 @@ test('the optional standard-tariff dataset, if present, is internally consistent
   assert.ok(existsSync(root + `docs/source-rows-standard-${datedSuffix}.json`), 'expected a matching source-row trace');
 });
 
+test('the optional EV dataset, if present, is internally consistent', () => {
+  // data/latest-ev.json does not exist until the first EV dataset is merged,
+  // and the page works without it. Once it exists, it gets the same guarantee
+  // as the others. EV tariffs are day/night tariffs, so meter_type economy7.
+  const pointerPath = root + 'data/latest-ev.json';
+  if (!existsSync(pointerPath)) return;
+  const pointer = JSON.parse(readFileSync(pointerPath, 'utf8'));
+  assert.equal(typeof pointer.dataset, 'string');
+  assert.ok(existsSync(root + 'data/' + pointer.dataset), `data/latest-ev.json names "${pointer.dataset}", which is not in data/`);
+
+  const report = validateDataset(JSON.parse(read('data/' + pointer.dataset)));
+  assert.equal(report.errors.length, 0, JSON.stringify(report.errors, null, 2));
+  assert.equal(report.rejected.length, 0);
+  assert.ok(report.valid.length > 0, 'the EV dataset must contain at least one valid tariff');
+  assert.ok(report.valid.every((t) => t.meter_type === 'economy7'), 'every EV tariff must be meter_type "economy7"');
+
+  const datedSuffix = pointer.dataset.replace(/^tariffs-ev-/, '').replace(/\.json$/, '');
+  assert.ok(existsSync(root + `docs/RECONCILIATION-ev-${datedSuffix}.md`), 'expected a matching reconciliation document');
+  assert.ok(existsSync(root + `docs/source-rows-ev-${datedSuffix}.json`), 'expected a matching source-row trace');
+});
+
 /**
  * Published before src/contract.js existed, and served only until the next
  * dataset replaces it. It lacks `schema_version`, `payment_methods`,
@@ -95,7 +116,7 @@ test('the optional standard-tariff dataset, if present, is internally consistent
 const PREDATES_CONTRACT = new Set(['tariffs-standard-2026-09-12-r2.json']);
 
 const servedDatasets = () =>
-  ['data/latest.json', 'data/latest-standard.json']
+  ['data/latest.json', 'data/latest-standard.json', 'data/latest-ev.json']
     .filter((pointer) => existsSync(root + pointer))
     .map((pointer) => {
       const file = JSON.parse(read(pointer)).dataset;

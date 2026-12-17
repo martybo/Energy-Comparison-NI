@@ -249,8 +249,8 @@ test('the state record carries sufficient provenance for future extraction', () 
   }
 });
 
-test('the two tariff families are configured independently with distinct landing pages', () => {
-  assert.equal(TARIFF_FAMILIES.length, 2);
+test('the tariff families are configured independently with distinct landing pages', () => {
+  assert.deepEqual(TARIFF_FAMILIES.map((f) => f.id), ['economy7', 'standard', 'ev']);
   const urls = TARIFF_FAMILIES.map((f) => f.landingPageUrl);
   assert.equal(new Set(urls).size, urls.length, 'landing page URLs must be distinct per family');
 

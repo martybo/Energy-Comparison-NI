@@ -8,11 +8,11 @@
  * With no source option each family is read from its committed text-item
  * fixture, so the pipeline is reproducible offline and in tests. `--live`
  * discovers and downloads the current PDFs the same way the source monitor
- * does; `--pdf` reads one from disk. `--manual <dir>` reads both families from
+ * does; `--pdf` reads one from disk. `--manual <dir>` reads every family from
  * PDFs a person downloaded and uploaded (see manual-source/README.md), for
- * when the live site refuses the automated download: `<dir>/economy7.pdf` and
- * `<dir>/standard.pdf`, both required, because a run that read only one table
- * has an incomplete picture and proposes nothing.
+ * when the live site refuses the automated download: `<dir>/economy7.pdf`,
+ * `<dir>/standard.pdf` and `<dir>/ev.pdf`, all required, because a run that
+ * read only some tables has an incomplete picture and proposes nothing.
  *
  * What it writes depends on what it concluded, and only a clean change is
  * allowed to produce a dataset. See scripts/extract/outcomes.mjs. Nothing
@@ -60,10 +60,25 @@ const FAMILIES = {
     stem: 'tariffs-standard',
     docsPrefix: 'standard-',
     fixture: 'test/fixtures/consumer-council/standard-text-items.json'
+  },
+  // The Consumer Council's EV table, shown on the page alongside Economy 7.
+  // Its pointer does not exist until its first dataset is merged; until then
+  // every EV tariff is new and is compared against nothing.
+  ev: {
+    pointer: 'data/latest-ev.json',
+    stem: 'tariffs-ev',
+    docsPrefix: 'ev-',
+    fixture: 'test/fixtures/consumer-council/ev-text-items.json',
+    newPointer: {
+      comment:
+        'Pointer to the current EV tariff dataset, shown with the Economy 7 tariffs. Publishing a new month means adding a dated file alongside and changing the filename here. No application code changes.'
+    }
   }
 };
 
-const publishedPath = (config) => `data/${JSON.parse(readFileSync(config.pointer, 'utf8')).dataset}`;
+/** The published dataset's path, or null for a family with nothing published yet. */
+const publishedPath = (config) =>
+  existsSync(config.pointer) ? `data/${JSON.parse(readFileSync(config.pointer, 'utf8')).dataset}` : null;
 
 
 const TIMEOUT_MS = 30_000;
@@ -140,7 +155,7 @@ async function readSource(familyId, args) {
         ? readdirSync(args.manual).filter((name) => name.toLowerCase().endsWith('.pdf'))
         : [];
       const error = new SourceFetchError(
-        `No ${manualPdfName(familyId)} in ${args.manual}/. Upload both Consumer Council PDFs, named economy7.pdf and standard.pdf` +
+        `No ${manualPdfName(familyId)} in ${args.manual}/. Upload all three Consumer Council PDFs, named ${Object.keys(FAMILIES).map(manualPdfName).join(', ')}` +
           (present.length ? ` (found: ${present.join(', ')})` : ' (no PDFs found)'),
         { path, present }
       );
@@ -197,10 +212,16 @@ for (const familyId of Object.keys(FAMILIES)) {
   }
 
   const publishedFile = publishedPath(config);
-  const published = JSON.parse(readFileSync(publishedFile, 'utf8'));
+  const published = publishedFile ? JSON.parse(readFileSync(publishedFile, 'utf8')) : null;
+  const sourceUrl = TARIFF_FAMILIES.find((f) => f.id === familyId)?.landingPageUrl ?? null;
 
   try {
-    candidate = mapToCanonical({ table, previous: { dataset: published, label: publishedFile }, decisions });
+    candidate = mapToCanonical({
+      table,
+      previous: published ? { dataset: published, label: publishedFile } : null,
+      decisions,
+      sourceUrl
+    });
   } catch (error) {
     if (!(error instanceof MappingError)) throw error;
     families.push(failedFamily(familyId, OUTCOMES.EXTRACTION_FAILED, error));
@@ -214,7 +235,7 @@ for (const familyId of Object.keys(FAMILIES)) {
   // deserves the same stop. Same-date corrections are still allowed and are
   // published beside the original under a revision suffix.
   const candidateDate = candidate.dataset.dataset.effective_from;
-  const publishedDate = published.dataset?.effective_from;
+  const publishedDate = published?.dataset?.effective_from;
   if (publishedDate && candidateDate < publishedDate) {
     const error = new Error(
       `The source is dated ${candidateDate}, earlier than the published ${publishedFile} (${publishedDate}). ` +
@@ -280,7 +301,7 @@ for (const familyId of Object.keys(FAMILIES)) {
     publish(names.reconciliation, renderReconciliation(report));
     publish(names.sourceRows, JSON.stringify(candidate.source_row_trace) + '\n');
     publish(names.provenance, JSON.stringify({ published_as: names.dataset, ...provenanceRecord }, null, 2) + '\n');
-    const pointer = JSON.parse(readFileSync(config.pointer, 'utf8'));
+    const pointer = existsSync(config.pointer) ? JSON.parse(readFileSync(config.pointer, 'utf8')) : { ...config.newPointer };
     publish(config.pointer, JSON.stringify({ ...pointer, dataset: names.dataset.replace(/^data\//, '') }, null, 2) + '\n');
     families[families.length - 1].publication = names;
   }

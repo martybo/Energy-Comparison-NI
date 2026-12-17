@@ -52,7 +52,18 @@ export const FIELD_PROVENANCE = {
 /** The only fields permitted to be carried forward rather than source-derived. */
 export const TIER_2_FIELDS = ['reverts_to', 'discount_cap', 'product_grouping'];
 
-const METER_TYPE = { economy7: 'economy7', standard: 'standard' };
+// The EV table prints exactly the Economy 7 columns (day rate, night rate,
+// standing charge): its tariffs are day/night tariffs and are costed as such.
+const METER_TYPE = { economy7: 'economy7', standard: 'standard', ev: 'economy7' };
+
+/** The title each Consumer Council table is published under. */
+const TABLE_TITLES = {
+  economy7: 'Economy 7 Price Comparison Table',
+  standard: 'Electricity Price Comparison Table',
+  ev: 'EV Price Comparison Table'
+};
+
+const isDayNight = (familyId) => METER_TYPE[familyId] === 'economy7';
 
 /**
  * The repository's existing id convention, verified to reproduce all 29 ids in
@@ -96,7 +107,9 @@ const RE = {
   fixedTerm: /fixed\s*term/i,
   noFixedTerm: /no\s*(?:fixed\s*term|contract)/i,
   oneYear: /\b1\s*year\b/i,
-  months: /\b(\d+)\s*month\s*contract\b/i,
+  // "12 month contract", and the wordings Firmus Energy uses: "12 month fixed
+  // term contract", "for a 12 month fixed term".
+  months: /\b(\d+)\s*months?\s*(?:fixed\s*term\b|(?:fixed\s*term\s*)?contract\b)/i,
   newOnly: /(?:only\s*available\s*(?:for|to)\s*new\s*customers|available\s*to\s*new\s*customers\s*only|new\s*customers?\s*only|must\s*be\s*a\s*new\s*customer)/i,
   newAndExisting: /new\s*and\s*existing\s*customers/i,
   // Both wordings the source uses for a capped discount. The cap's structure
@@ -305,6 +318,12 @@ function nameCellResidue(cell, chosenNames) {
   return remaining.replace(/[\s,;:.\u2013\u2014-]+/g, '').trim();
 }
 
+/** Whether a tariff name cell spells out one of the source's payment-method phrases. */
+function cellNamesPaymentMethod(cell, method) {
+  const text = normalise(cell).toLowerCase();
+  return PAYMENT_METHOD_PHRASES.some((p) => p.method === method && text.includes(p.phrase.toLowerCase()));
+}
+
 /**
  * Resolves which canonical products a printed row feeds.
  *
@@ -394,6 +413,23 @@ function resolveProducts(row, previousProducts, decisions) {
     .sort((a, b) => b.name.length - a.name.length);
 
   if (candidates.length === 0) {
+    // A new row whose name cell spells out two or more of the payment methods
+    // the row prints ("Share EV- Direct debit e-bill" / "Share EV- Pay on
+    // receipt of e-bill") lists one tariff name per payment method. Geometry
+    // cannot pair them reliably — a name can wrap — so it is not published as
+    // one product under a run-together name; a person records the grouping.
+    const namedMethods = row.payment_methods.filter((m) => cellNamesPaymentMethod(cell, m.method));
+    if (row.payment_methods.length > 1 && namedMethods.length > 1) {
+      return {
+        kind: 'ambiguous',
+        products: [],
+        detail: {
+          problem: 'name_per_payment_method',
+          printed_name_lines: row.tariff_name_lines,
+          payment_methods_named_in_cell: namedMethods.map((m) => m.method)
+        }
+      };
+    }
     const residue = nameCellResidue(cell, [cell]);
     return { kind: 'new', products: [{ id: directId, name: cell, methods: row.payment_methods }], residue };
   }
@@ -493,7 +529,7 @@ function supplierNotes(table, reviewRequired) {
  * source printed.
  */
 function datasetNotes(familyId, source, decisionsApplied) {
-  const table = familyId === 'economy7' ? 'Economy 7 Price Comparison Table' : 'Electricity Price Comparison Table';
+  const table = TABLE_TITLES[familyId];
   const parts = [
     `Extracted automatically from the Consumer Council ${table}, including its ADDITIONAL INFORMATION column.`,
     `The source states: "${source.statement}"`
@@ -505,7 +541,7 @@ function datasetNotes(familyId, source, decisionsApplied) {
   } else {
     parts.push('Credits the source describes are carried as structured adjustments so the calculation engine can apply them.');
   }
-  if (familyId === 'economy7' && source.typical_annual_kwh !== null) {
+  if (isDayNight(familyId) && source.typical_annual_kwh !== null) {
     parts.push(`The source states a typical annual consumption of ${source.typical_annual_kwh.toLocaleString('en-GB')} kWh but does not state a day/night split.`);
   }
   parts.push('Fields the source does not state are null (unknown), never inferred.');
@@ -527,7 +563,7 @@ function datasetNotes(familyId, source, decisionsApplied) {
  * Returns the candidate dataset, per-field provenance, the carry-forward
  * audit, and the review items that must be resolved by a person.
  */
-export function mapToCanonical({ table, previous, decisions: decisionsFile = null }) {
+export function mapToCanonical({ table, previous, decisions: decisionsFile = null, sourceUrl = null }) {
   if (!table || !Array.isArray(table.rows) || table.rows.length === 0) {
     throw new MappingError('NO_SOURCE_ROWS', 'No assembled source rows to map');
   }
@@ -566,7 +602,7 @@ export function mapToCanonical({ table, previous, decisions: decisionsFile = nul
   const repeatedSlots = [];
 
   const rateFor = (row) =>
-    familyId === 'economy7'
+    isDayNight(familyId)
       ? { day_p_per_kwh: row.rates.day_p_per_kwh, night_p_per_kwh: row.rates.night_p_per_kwh, standing_p_per_day: row.rates.standing_p_per_day }
       : { unit_p_per_kwh: row.rates.unit_p_per_kwh, standing_p_per_day: row.rates.standing_p_per_day };
 
@@ -770,6 +806,7 @@ export function mapToCanonical({ table, previous, decisions: decisionsFile = nul
       const prior = previousProducts.get(target.id) ?? null;
 
       // --- Tier 2: reverts_to -------------------------------------------
+      const revertsDecision = decisionForRow(decisions, row, ['reverts_to']);
       const needsReverts = record.intro_period_basis === 'stated_fixed_term' && record.intro_period_months > 0;
       if (needsReverts) {
         if (prior?.reverts_to) {
@@ -788,6 +825,24 @@ export function mapToCanonical({ table, previous, decisions: decisionsFile = nul
             identity_basis: resolution.kind === 'decided_identity' ? `decision:${resolution.decision.id}` : 'same_id_supplier_and_name',
             source_provides_value: false,
             source_contradicts: false
+          });
+        } else if (revertsDecision && resolution.products.length === 1) {
+          // Nothing to carry forward, and a person has recorded what it
+          // reverts to (or that it is not known). Applied as recorded; the
+          // target is checked against this table once every row is mapped.
+          record.reverts_to = revertsDecision.decision.reverts_to;
+          provenance.reverts_to = FIELD_PROVENANCE.HUMAN_DECISION;
+          decisionsMatched.add(revertsDecision.id);
+          decisionsApplied.push({
+            decision_id: revertsDecision.id,
+            kind: 'reverts_to',
+            product_id: target.id,
+            printed_name: row.tariff_name,
+            reverts_to: revertsDecision.decision.reverts_to,
+            source_row: row.index,
+            page: row.page,
+            decided_by: revertsDecision.decided_by,
+            reason: revertsDecision.reason
           });
         } else {
           provenance.reverts_to = FIELD_PROVENANCE.NEEDS_REVIEW;
@@ -997,14 +1052,39 @@ export function mapToCanonical({ table, previous, decisions: decisionsFile = nul
     }
   }
 
+  // A recorded reverts_to must name a tariff this same table prices, other
+  // than the tariff itself. One that does not is not applied in some other
+  // form: the value is cleared and a person is asked again.
+  for (const applied of decisionsApplied.filter((d) => d.kind === 'reverts_to' && d.reverts_to !== null)) {
+    const own = products.get(applied.product_id);
+    const target = products.get(applied.reverts_to);
+    if (target && applied.reverts_to !== applied.product_id && target.record.status === 'active') continue;
+    own.record.reverts_to = null;
+    own.provenance.reverts_to = FIELD_PROVENANCE.NEEDS_REVIEW;
+    decisionsApplied.splice(decisionsApplied.indexOf(applied), 1);
+    reviewRequired.push({
+      reason: 'decision_not_applicable',
+      field: 'reverts_to',
+      product_id: applied.product_id,
+      source_row: applied.source_row,
+      page: applied.page,
+      decision_id: applied.decision_id,
+      detail: { problem: target ? (applied.reverts_to === applied.product_id ? 'reverts_to_itself' : 'target_not_active') : 'target_missing', reverts_to: applied.reverts_to },
+      message: `Recorded decision "${applied.decision_id}" says ${applied.product_id} reverts to ${applied.reverts_to}, which is not another tariff this table currently prices. It has not been applied.`
+    });
+  }
+
   const tariffs = [...products.values()].map((p) => inContractOrder(p.record));
   const supplier_notes = supplierNotes(table, reviewRequired);
 
   const dataset = {
     effective_from: table.source.comparison_date,
     published: table.source.comparison_date,
-    source: `Consumer Council for Northern Ireland - ${familyId === 'economy7' ? 'Economy 7 Price Comparison Table' : 'Electricity Price Comparison Table'}`,
-    source_url: previousDataset?.dataset?.source_url ?? null,
+    source: `Consumer Council for Northern Ireland - ${TABLE_TITLES[familyId]}`,
+    // The landing page the table is published on. Taken from the previous
+    // dataset, or for a table published here for the first time from the
+    // family's configured landing page.
+    source_url: previousDataset?.dataset?.source_url ?? sourceUrl ?? null,
     source_pdf_url: previous?.pdf_url ?? previousDataset?.dataset?.source_pdf_url ?? null,
     vat_treatment: table.source.vat_treatment,
     rate_unit: 'pence_per_kwh',
