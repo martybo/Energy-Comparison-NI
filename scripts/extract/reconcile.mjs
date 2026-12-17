@@ -312,7 +312,7 @@ const p = (value) => (value === null || value === undefined ? '—' : typeof val
 /** Renders a reconciliation as the markdown that goes in the candidate PR. */
 export function renderReconciliation(report) {
   const out = [];
-  const label = report.family === 'economy7' ? 'Economy 7' : 'Standard (24hr)';
+  const label = { economy7: 'Economy 7', standard: 'Standard (24hr)', ev: 'EV' }[report.family] ?? report.family;
   out.push(`# ${label} reconciliation — source dated ${report.source.comparison_date}`);
   out.push('');
   out.push(

@@ -69,9 +69,12 @@ function identityOnlyFile() {
 
 test('with the recorded decisions, the fixtures give a Standard change and no Economy 7 change', () => {
   const { outcome } = run(out());
-  assert.equal(outcome.outcome, 'changed');
-  assert.deepEqual(outcome.families.map((f) => [f.family, f.outcome]), [['economy7', 'unchanged'], ['standard', 'changed']]);
+  // The EV fixture's open questions (no decisions are recorded for it) make
+  // the run as a whole "blocked"; that holds back only the EV table.
+  assert.equal(outcome.outcome, 'blocked');
+  assert.deepEqual(outcome.families.map((f) => [f.family, f.outcome]), [['economy7', 'unchanged'], ['standard', 'changed'], ['ev', 'blocked']]);
   assert.deepEqual(outcome.data_update_families, ['standard']);
+  assert.deepEqual(outcome.review_only_families, ['ev']);
 });
 
 test('a correction to an already-published snapshot is published beside it, never over it', () => {
@@ -213,9 +216,9 @@ test('a manual run with no uploaded PDFs fails, names the files it needs, and pr
   assert.deepEqual(outcome.data_update_families, []);
   for (const family of outcome.families) {
     assert.equal(family.outcome, 'source_unavailable');
-    assert.match(family.reason, /^MANUAL_PDF_MISSING: No (economy7|standard)\.pdf/);
+    assert.match(family.reason, /^MANUAL_PDF_MISSING: No (economy7|standard|ev)\.pdf/);
   }
-  assert.match(stdout, /economy7\.pdf and standard\.pdf/);
+  assert.match(stdout, /economy7\.pdf, standard\.pdf, ev\.pdf/);
   assert.equal(existsSync(join(dir, 'publish')), false);
 });
 
@@ -259,4 +262,132 @@ test('a source dated before the published data is never proposed as an update', 
   assert.match(standard.reason, /^SOURCE_OLDER_THAN_PUBLISHED: The source is dated 2026-09-12, earlier than the published/);
   assert.deepEqual(outcome.data_update_families, []);
   assert.equal(existsSync(join(dir, 'publish')), false, 'nothing older than the published data may reach publish/');
+});
+
+// --- the EV table ------------------------------------------------------------
+// Its fixture is built from the live EV page's rows (see
+// test/fixtures/consumer-council/build-ev-fixture.mjs), not captured from the
+// PDF. The workspace has no data/latest-ev.json: this is the EV table's first
+// run, with every tariff new.
+
+const EV_DECISIONS = [
+  {
+    id: 'ev-budget-bill-pay-ev-16-reverts-to',
+    kind: 'reverts_to',
+    family: 'ev',
+    match: { supplier: 'Budget Energy', printed_tariff_name: 'Bill Pay EV 16% Discount', printed_payment_methods: ['direct_debit_ebill', 'direct_debit_postal', 'on_receipt_postal', 'on_receipt_ebill'] },
+    decision: { reverts_to: null },
+    evidence: { summary: 'Test decision: the EV table prints no Budget EV standard tariff.' },
+    decided_by: 'test',
+    reason: 'Not known; the ongoing cost stays unknown.'
+  },
+  {
+    id: 'ev-firmus-keypad-ev-saver-reverts-to',
+    kind: 'reverts_to',
+    family: 'ev',
+    match: { supplier: 'Firmus Energy', printed_tariff_name: 'Keypad EV Saver 7.5%', printed_payment_methods: ['prepayment'] },
+    decision: { reverts_to: 'firmus-energy-keypad-ev-standard' },
+    evidence: { summary: 'Test decision: the saver is a discount off the standard KeyPad EV rate.' },
+    decided_by: 'test',
+    reason: 'Reverts to the standard KeyPad EV tariff.'
+  },
+  {
+    id: 'ev-share-ev-ebill-grouping',
+    kind: 'grouping',
+    family: 'ev',
+    match: {
+      supplier: 'Share Energy',
+      printed_tariff_names: ['Share EV- Direct debit e-bill', 'Share EV- Pay on receipt of e-bill'],
+      printed_payment_methods: ['direct_debit_ebill', 'on_receipt_ebill'],
+      printed_rates: { day_p_per_kwh: 36.49, night_p_per_kwh: 17.19, standing_p_per_day: 13.33 }
+    },
+    decision: {
+      products: [
+        { printed_name: 'Share EV- Direct debit e-bill', payment_methods: ['direct_debit_ebill'] },
+        { printed_name: 'Share EV- Pay on receipt of e-bill', payment_methods: ['on_receipt_ebill'] }
+      ]
+    },
+    evidence: { summary: 'Test decision: each name states its own payment method.' },
+    decided_by: 'test',
+    reason: 'One name per payment method.'
+  }
+];
+
+/** The shipped decisions plus EV ones, optionally altered. */
+function withEvDecisions(alter = (d) => d) {
+  const file = JSON.parse(readFileSync('scripts/extract/source-decisions.json', 'utf8'));
+  file.decisions.push(...EV_DECISIONS.map((d) => alter(structuredClone(d))));
+  const path = join(out(), 'decisions.json');
+  writeFileSync(path, JSON.stringify(file));
+  return path;
+}
+
+test('the EV table is read with nothing published to compare against, and its open questions block only the EV table', () => {
+  const dir = out();
+  const { outcome } = run(dir);
+  const ev = outcome.families.find((f) => f.family === 'ev');
+  assert.equal(ev.outcome, 'blocked');
+  assert.equal(ev.comparison_date, '2026-12-17');
+  const review = JSON.parse(readFileSync(join(dir, 'provenance-ev-2026-12-17.json'), 'utf8')).review_required;
+  assert.deepEqual(
+    review.map((r) => [r.reason, r.product_id ?? r.printed_tariff_cell]).sort(),
+    [
+      ['ambiguous_product_grouping', 'Share EV- Direct debit e-bill Share EV- Pay on receipt of e-bill'],
+      ['tier2_missing_for_new_product', 'budget-energy-bill-pay-ev-16-discount'],
+      ['tier2_missing_for_new_product', 'firmus-energy-keypad-ev-saver-7-5']
+    ]
+  );
+  assert.ok(!filesUnder(join(dir, 'publish')).some((p) => p.includes('-ev')), 'a blocked EV table publishes nothing');
+});
+
+test('with its decisions recorded, the EV table is published as a first dataset with its own pointer', () => {
+  const dir = out();
+  const { outcome } = run(dir, ['--decisions', withEvDecisions()]);
+  assert.deepEqual(outcome.families.map((f) => [f.family, f.outcome]), [['economy7', 'unchanged'], ['standard', 'changed'], ['ev', 'changed']]);
+  assert.deepEqual(outcome.data_update_families, ['standard', 'ev']);
+  const published = filesUnder(join(dir, 'publish')).filter((p) => p.includes('-ev') || p.includes('latest-ev'));
+  assert.deepEqual(published, [
+    'data/latest-ev.json',
+    'data/tariffs-ev-2026-12-17.json',
+    'docs/PROVENANCE-ev-2026-12-17.json',
+    'docs/RECONCILIATION-ev-2026-12-17.md',
+    'docs/source-rows-ev-2026-12-17.json'
+  ]);
+
+  const pointer = JSON.parse(readFileSync(join(dir, 'publish/data/latest-ev.json'), 'utf8'));
+  assert.equal(pointer.dataset, 'tariffs-ev-2026-12-17.json');
+  assert.match(pointer.comment, /EV tariff dataset/);
+
+  const dataset = JSON.parse(readFileSync(join(dir, 'publish/data/tariffs-ev-2026-12-17.json'), 'utf8'));
+  assert.equal(dataset.dataset.source, 'Consumer Council for Northern Ireland - EV Price Comparison Table');
+  assert.match(dataset.dataset.source_url, /\/ev-price$/);
+  assert.ok(dataset.tariffs.every((t) => t.meter_type === 'economy7'), 'EV tariffs are day/night tariffs');
+  assert.equal(dataset.tariffs.length, 12, '11 printed rows, one of which names two tariffs');
+
+  const byId = new Map(dataset.tariffs.map((t) => [t.id, t]));
+  const saver = byId.get('firmus-energy-keypad-ev-saver-7-5');
+  assert.equal(saver.intro_period_months, 12, '"for a 12 month fixed term" states the term');
+  assert.equal(saver.reverts_to, 'firmus-energy-keypad-ev-standard');
+  assert.equal(byId.get('budget-energy-bill-pay-ev-16-discount').reverts_to, null, 'recorded as not known, not guessed');
+  assert.deepEqual(byId.get('share-energy-share-ev-direct-debit-e-bill').rates.map((r) => r.payment_method), ['direct_debit_ebill']);
+  assert.deepEqual(byId.get('share-energy-share-ev-pay-on-receipt-of-e-bill').rates.map((r) => r.payment_method), ['on_receipt_ebill']);
+
+  const provenance = JSON.parse(readFileSync(join(dir, 'publish/docs/PROVENANCE-ev-2026-12-17.json'), 'utf8'));
+  assert.equal(provenance.field_provenance['firmus-energy-keypad-ev-saver-7-5'].reverts_to, 'human_decision');
+  assert.deepEqual(provenance.decisions_applied.filter((d) => d.kind === 'reverts_to').map((d) => d.decision_id).sort(), [
+    'ev-budget-bill-pay-ev-16-reverts-to',
+    'ev-firmus-keypad-ev-saver-reverts-to'
+  ]);
+});
+
+test('a recorded reverts_to naming a tariff the table does not price is not applied', () => {
+  const dir = out();
+  const decisions = withEvDecisions((d) => (d.kind === 'reverts_to' && d.match.supplier === 'Firmus Energy' ? { ...d, decision: { reverts_to: 'firmus-energy-no-such-tariff' } } : d));
+  const { outcome } = run(dir, ['--decisions', decisions]);
+  assert.equal(outcome.families.find((f) => f.family === 'ev').outcome, 'blocked');
+  const provenance = JSON.parse(readFileSync(join(dir, 'provenance-ev-2026-12-17.json'), 'utf8'));
+  const item = provenance.review_required.find((r) => r.reason === 'decision_not_applicable');
+  assert.equal(item.product_id, 'firmus-energy-keypad-ev-saver-7-5');
+  assert.equal(item.detail.problem, 'target_missing');
+  assert.ok(!provenance.decisions_applied.some((d) => d.decision_id === 'ev-firmus-keypad-ev-saver-reverts-to'));
 });

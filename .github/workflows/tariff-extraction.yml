@@ -22,7 +22,7 @@ on:
     # already recorded is extracted on the next run rather than racing it.
     - cron: '41 7 2,16 * *'
   # The manual route, for when the live site refuses the automated download:
-  # uploading the two Consumer Council PDFs to manual-source/ on the default
+  # uploading the three Consumer Council PDFs to manual-source/ on the default
   # branch runs the extraction on them. See manual-source/README.md.
   push:
     branches: [main]
@@ -251,7 +251,7 @@ jobs:
             fi
           fi
           if [ "$SOURCE" = "manual" ]; then
-            printf '%s\n\n' "**Read from manually uploaded PDFs**, not downloaded by the workflow: \`manual-source/economy7.pdf\` and \`manual-source/standard.pdf\` as of commit ${GITHUB_SHA}. Before merging, check that they are the current Consumer Council tables — the date each one states is in the summary below. Their content hashes are recorded in the provenance under \`docs/\`." >> pr-body.md
+            printf '%s\n\n' "**Read from manually uploaded PDFs**, not downloaded by the workflow: \`manual-source/economy7.pdf\`, \`manual-source/standard.pdf\` and \`manual-source/ev.pdf\` as of commit ${GITHUB_SHA}. Before merging, check that they are the current Consumer Council tables — the date each one states is in the summary below. Their content hashes are recorded in the provenance under \`docs/\`." >> pr-body.md
           fi
           printf '%s\n\n' "**Tested before opening:** the full suite passed on exactly this tree — ${tests_summary} ([run]($RUN_URL)). Pull requests opened by this workflow trigger no CI of their own, so this is the test result for this candidate." >> pr-body.md
           cat candidate/summary.md >> pr-body.md
@@ -269,7 +269,7 @@ jobs:
       # The live site can refuse the download (since December 2026 it answers
       # GitHub's runners with HTTP 403). The workflow still fails, so the run
       # is red, but it also says what to do next, in an issue a person is
-      # notified of: download the two PDFs and upload them to manual-source/.
+      # notified of: download the three PDFs and upload them to manual-source/.
       # One open issue at a time; later refusals comment on it. A person
       # closes it once the manual update is done.
       - name: Ask for a manual upload when the live download is refused
@@ -291,9 +291,9 @@ jobs:
             printf '%s\n\n' "The [scheduled extraction]($RUN_URL) could not download the Consumer Council PDFs, so the published tariffs have not been checked against the current tables."
             printf '%s\n\n' "$reasons"
             printf '%s\n\n' "**To update by hand** (full steps in [manual-source/README.md]($HOWTO_URL)):"
-            printf '%s\n' '1. Open the [Economy 7 table](https://www.consumercouncil.org.uk/consumers/help-consumers/electricity-oil-and-gas/switching-electricity-or-gas-supplier/economy-7) and the [24-hour table](https://www.consumercouncil.org.uk/consumers/help-consumers/electricity-oil-and-gas/switching-electricity-or-gas-supplier/electricity-price-comparison-table), and download each one with **View PDF**.'
-            printf '%s\n' '2. Rename them `economy7.pdf` and `standard.pdf`.'
-            printf '%s\n\n' "3. [Upload both to manual-source/]($UPLOAD_URL) and commit to \`${GITHUB_REF_NAME}\`. The extraction then runs on them by itself and opens a pull request if anything changed."
+            printf '%s\n' '1. Open the [Economy 7 table](https://www.consumercouncil.org.uk/consumers/help-consumers/electricity-oil-and-gas/switching-electricity-or-gas-supplier/economy-7), the [24-hour table](https://www.consumercouncil.org.uk/consumers/help-consumers/electricity-oil-and-gas/switching-electricity-or-gas-supplier/electricity-price-comparison-table) and the [EV table](https://www.consumercouncil.org.uk/consumers/help-consumers/electricity-oil-and-gas/switching-electricity-or-gas-supplier/ev-price), and download each one with **View PDF**.'
+            printf '%s\n' '2. Rename them `economy7.pdf`, `standard.pdf` and `ev.pdf`.'
+            printf '%s\n\n' "3. [Upload all three to manual-source/]($UPLOAD_URL) and commit to \`${GITHUB_REF_NAME}\`. The extraction then runs on them by itself and opens a pull request if anything changed."
             printf '%s\n' 'Close this issue once the manual update is done.'
           } > manual-request.md
           existing=$(gh issue list --state open --search "\"$title\" in:title" --json number,title --jq ".[] | select(.title == \"$title\") | .number" | head -n1)

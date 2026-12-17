@@ -1,0 +1,1791 @@
+{
+  "provenance": {
+    "tariff_family": "ev",
+    "tariff_family_label": "EV",
+    "landing_page_url": "https://www.consumercouncil.org.uk/consumers/help-consumers/electricity-oil-and-gas/switching-electricity-or-gas-supplier/ev-price",
+    "source_comparison_date": "2026-12-17",
+    "captured_by": "test/fixtures/consumer-council/build-ev-fixture.mjs",
+    "synthetic": true,
+    "note": "BUILT, NOT CAPTURED. Reproduces the rows the live EV landing page printed for 17/12/2026 in the Economy 7 PDF layout, because the PDF could not be downloaded when the EV table was added. It tests the pipeline, not the real document. Replace with a capture from scripts/extract/dump-text-items.mjs once a real EV PDF has been read."
+  },
+  "pageCount": 6,
+  "fontCount": 2,
+  "items": [
+    {
+      "page": 1,
+      "x": 62.362,
+      "y": 687.856,
+      "fontName": "F2",
+      "fontSize": 22,
+      "text": "EV Price Comparison Table"
+    },
+    {
+      "page": 1,
+      "x": 62.362,
+      "y": 642.574,
+      "fontName": "F1",
+      "fontSize": 11,
+      "text": "See all available EV tariffs in Northern Ireland and see if you could save by switching"
+    },
+    {
+      "page": 1,
+      "x": 62.362,
+      "y": 625.673,
+      "fontName": "F1",
+      "fontSize": 11,
+      "text": "supplier, tariff or billing method."
+    },
+    {
+      "page": 2,
+      "x": 62.362,
+      "y": 739.7,
+      "fontName": "F2",
+      "fontSize": 12,
+      "text": "Budget Energy"
+    },
+    {
+      "page": 2,
+      "x": 67.1,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "SUPPLIER"
+    },
+    {
+      "page": 2,
+      "x": 109.5,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "TARIFF NAME"
+    },
+    {
+      "page": 2,
+      "x": 195.8,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "PAYMENT &"
+    },
+    {
+      "page": 2,
+      "x": 195.8,
+      "y": 702.15,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "BILLING METHOD"
+    },
+    {
+      "page": 2,
+      "x": 260,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "DAY UNIT RATE"
+    },
+    {
+      "page": 2,
+      "x": 260,
+      "y": 702.15,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "PENCE PER"
+    },
+    {
+      "page": 2,
+      "x": 260,
+      "y": 692.9,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "UNIT/KWH"
+    },
+    {
+      "page": 2,
+      "x": 321.3,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "NIGHT UNIT RATE"
+    },
+    {
+      "page": 2,
+      "x": 321.3,
+      "y": 702.15,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "PENCE PER"
+    },
+    {
+      "page": 2,
+      "x": 321.3,
+      "y": 692.9,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "UNIT/KWH"
+    },
+    {
+      "page": 2,
+      "x": 384.5,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "STANDING"
+    },
+    {
+      "page": 2,
+      "x": 384.5,
+      "y": 702.15,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "CHARGE PENCE"
+    },
+    {
+      "page": 2,
+      "x": 384.5,
+      "y": 692.9,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "PER DAY"
+    },
+    {
+      "page": 2,
+      "x": 444.1,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "ADDITIONAL INFORMATION"
+    },
+    {
+      "page": 2,
+      "x": 67.1,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Budget"
+    },
+    {
+      "page": 2,
+      "x": 67.1,
+      "y": 662.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Energy"
+    },
+    {
+      "page": 2,
+      "x": 109.5,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Bill Pay EV 16%"
+    },
+    {
+      "page": 2,
+      "x": 109.5,
+      "y": 662.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Discount"
+    },
+    {
+      "page": 2,
+      "x": 195.8,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Direct Debit"
+    },
+    {
+      "page": 2,
+      "x": 195.8,
+      "y": 662.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "e-bill"
+    },
+    {
+      "page": 2,
+      "x": 195.8,
+      "y": 652.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Direct Debit"
+    },
+    {
+      "page": 2,
+      "x": 195.8,
+      "y": 641.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "postal bill"
+    },
+    {
+      "page": 2,
+      "x": 195.8,
+      "y": 630.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Pay on receipt"
+    },
+    {
+      "page": 2,
+      "x": 195.8,
+      "y": 619.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "of bill"
+    },
+    {
+      "page": 2,
+      "x": 195.8,
+      "y": 609.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Pay on receipt"
+    },
+    {
+      "page": 2,
+      "x": 195.8,
+      "y": 598.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "of e-bill"
+    },
+    {
+      "page": 2,
+      "x": 452.1,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "1 Year fixed term discount"
+    },
+    {
+      "page": 2,
+      "x": 452.1,
+      "y": 662.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "of 16% on Budget standard"
+    },
+    {
+      "page": 2,
+      "x": 452.1,
+      "y": 652.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "unit rate."
+    },
+    {
+      "page": 2,
+      "x": 452.1,
+      "y": 641.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "New Budget Energy Customers"
+    },
+    {
+      "page": 2,
+      "x": 452.1,
+      "y": 630.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "only"
+    },
+    {
+      "page": 2,
+      "x": 260,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "39.470p"
+    },
+    {
+      "page": 2,
+      "x": 321.3,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "16.690p"
+    },
+    {
+      "page": 2,
+      "x": 384.5,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "26.320p"
+    },
+    {
+      "page": 3,
+      "x": 62.362,
+      "y": 739.7,
+      "fontName": "F2",
+      "fontSize": 12,
+      "text": "Firmus Energy"
+    },
+    {
+      "page": 3,
+      "x": 67.1,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "SUPPLIER"
+    },
+    {
+      "page": 3,
+      "x": 109.5,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "TARIFF NAME"
+    },
+    {
+      "page": 3,
+      "x": 195.8,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "PAYMENT &"
+    },
+    {
+      "page": 3,
+      "x": 195.8,
+      "y": 702.15,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "BILLING METHOD"
+    },
+    {
+      "page": 3,
+      "x": 260,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "DAY UNIT RATE"
+    },
+    {
+      "page": 3,
+      "x": 260,
+      "y": 702.15,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "PENCE PER"
+    },
+    {
+      "page": 3,
+      "x": 260,
+      "y": 692.9,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "UNIT/KWH"
+    },
+    {
+      "page": 3,
+      "x": 321.3,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "NIGHT UNIT RATE"
+    },
+    {
+      "page": 3,
+      "x": 321.3,
+      "y": 702.15,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "PENCE PER"
+    },
+    {
+      "page": 3,
+      "x": 321.3,
+      "y": 692.9,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "UNIT/KWH"
+    },
+    {
+      "page": 3,
+      "x": 384.5,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "STANDING"
+    },
+    {
+      "page": 3,
+      "x": 384.5,
+      "y": 702.15,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "CHARGE PENCE"
+    },
+    {
+      "page": 3,
+      "x": 384.5,
+      "y": 692.9,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "PER DAY"
+    },
+    {
+      "page": 3,
+      "x": 444.1,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "ADDITIONAL INFORMATION"
+    },
+    {
+      "page": 3,
+      "x": 67.1,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Firmus"
+    },
+    {
+      "page": 3,
+      "x": 67.1,
+      "y": 662.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Energy"
+    },
+    {
+      "page": 3,
+      "x": 109.5,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Keypad EV Saver 7.5%"
+    },
+    {
+      "page": 3,
+      "x": 195.8,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Prepayment"
+    },
+    {
+      "page": 3,
+      "x": 195.8,
+      "y": 662.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "meter"
+    },
+    {
+      "page": 3,
+      "x": 452.1,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "7.5% discount off the"
+    },
+    {
+      "page": 3,
+      "x": 452.1,
+      "y": 662.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "standard unit rate for a 12"
+    },
+    {
+      "page": 3,
+      "x": 452.1,
+      "y": 652.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "month fixed term."
+    },
+    {
+      "page": 3,
+      "x": 452.1,
+      "y": 641.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Available to new Firmus"
+    },
+    {
+      "page": 3,
+      "x": 452.1,
+      "y": 630.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "electricity customers."
+    },
+    {
+      "page": 3,
+      "x": 260,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "37.463p"
+    },
+    {
+      "page": 3,
+      "x": 321.3,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "18.361p"
+    },
+    {
+      "page": 3,
+      "x": 384.5,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "18.000p"
+    },
+    {
+      "page": 3,
+      "x": 67.1,
+      "y": 611.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Firmus"
+    },
+    {
+      "page": 3,
+      "x": 67.1,
+      "y": 600.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Energy"
+    },
+    {
+      "page": 3,
+      "x": 109.5,
+      "y": 611.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "BillPay EV Direct"
+    },
+    {
+      "page": 3,
+      "x": 109.5,
+      "y": 600.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Debit E-Bill 6%"
+    },
+    {
+      "page": 3,
+      "x": 195.8,
+      "y": 611.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Direct Debit"
+    },
+    {
+      "page": 3,
+      "x": 195.8,
+      "y": 600.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "e-bill"
+    },
+    {
+      "page": 3,
+      "x": 452.1,
+      "y": 611.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "No contract"
+    },
+    {
+      "page": 3,
+      "x": 452.1,
+      "y": 600.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "No exit fee"
+    },
+    {
+      "page": 3,
+      "x": 452.1,
+      "y": 589.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Quarterly billing"
+    },
+    {
+      "page": 3,
+      "x": 260,
+      "y": 611.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "39.480p"
+    },
+    {
+      "page": 3,
+      "x": 321.3,
+      "y": 611.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "18.800p"
+    },
+    {
+      "page": 3,
+      "x": 384.5,
+      "y": 611.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "24.000p"
+    },
+    {
+      "page": 3,
+      "x": 67.1,
+      "y": 570.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Firmus"
+    },
+    {
+      "page": 3,
+      "x": 67.1,
+      "y": 559.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Energy"
+    },
+    {
+      "page": 3,
+      "x": 109.5,
+      "y": 570.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "BillPay EV Direct"
+    },
+    {
+      "page": 3,
+      "x": 109.5,
+      "y": 559.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Debit E-Bill 4%"
+    },
+    {
+      "page": 3,
+      "x": 195.8,
+      "y": 570.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Direct Debit"
+    },
+    {
+      "page": 3,
+      "x": 195.8,
+      "y": 559.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "e-bill"
+    },
+    {
+      "page": 3,
+      "x": 452.1,
+      "y": 570.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "4% discount on standard"
+    },
+    {
+      "page": 3,
+      "x": 452.1,
+      "y": 559.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "rate"
+    },
+    {
+      "page": 3,
+      "x": 452.1,
+      "y": 548.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "No contract"
+    },
+    {
+      "page": 3,
+      "x": 452.1,
+      "y": 537.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "No exit fee"
+    },
+    {
+      "page": 3,
+      "x": 452.1,
+      "y": 527.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Quarterly billing"
+    },
+    {
+      "page": 3,
+      "x": 260,
+      "y": 570.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "40.320p"
+    },
+    {
+      "page": 3,
+      "x": 321.3,
+      "y": 570.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "19.200p"
+    },
+    {
+      "page": 3,
+      "x": 384.5,
+      "y": 570.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "24.000p"
+    },
+    {
+      "page": 3,
+      "x": 67.1,
+      "y": 507.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Firmus"
+    },
+    {
+      "page": 3,
+      "x": 67.1,
+      "y": 496.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Energy"
+    },
+    {
+      "page": 3,
+      "x": 109.5,
+      "y": 507.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "KeyPad EV Standard"
+    },
+    {
+      "page": 3,
+      "x": 195.8,
+      "y": 507.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Prepayment"
+    },
+    {
+      "page": 3,
+      "x": 195.8,
+      "y": 496.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "meter"
+    },
+    {
+      "page": 3,
+      "x": 452.1,
+      "y": 507.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "No contract"
+    },
+    {
+      "page": 3,
+      "x": 452.1,
+      "y": 496.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "No exit fee"
+    },
+    {
+      "page": 3,
+      "x": 260,
+      "y": 507.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "40.500p"
+    },
+    {
+      "page": 3,
+      "x": 321.3,
+      "y": 507.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "19.850p"
+    },
+    {
+      "page": 3,
+      "x": 384.5,
+      "y": 507.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "18.000p"
+    },
+    {
+      "page": 3,
+      "x": 67.1,
+      "y": 477.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Firmus"
+    },
+    {
+      "page": 3,
+      "x": 67.1,
+      "y": 466.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Energy"
+    },
+    {
+      "page": 3,
+      "x": 109.5,
+      "y": 477.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "BillPay EV E-Bill 2%"
+    },
+    {
+      "page": 3,
+      "x": 195.8,
+      "y": 477.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Direct Debit"
+    },
+    {
+      "page": 3,
+      "x": 195.8,
+      "y": 466.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "e-bill"
+    },
+    {
+      "page": 3,
+      "x": 195.8,
+      "y": 455.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Pay on receipt"
+    },
+    {
+      "page": 3,
+      "x": 195.8,
+      "y": 445.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "of e-bill"
+    },
+    {
+      "page": 3,
+      "x": 452.1,
+      "y": 477.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "No contract"
+    },
+    {
+      "page": 3,
+      "x": 452.1,
+      "y": 466.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "No exit fee"
+    },
+    {
+      "page": 3,
+      "x": 260,
+      "y": 477.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "41.160p"
+    },
+    {
+      "page": 3,
+      "x": 321.3,
+      "y": 477.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "19.600p"
+    },
+    {
+      "page": 3,
+      "x": 384.5,
+      "y": 477.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "24.000p"
+    },
+    {
+      "page": 3,
+      "x": 67.1,
+      "y": 425.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Firmus"
+    },
+    {
+      "page": 3,
+      "x": 67.1,
+      "y": 414.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Energy"
+    },
+    {
+      "page": 3,
+      "x": 109.5,
+      "y": 425.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "BillPay EV Standard"
+    },
+    {
+      "page": 3,
+      "x": 195.8,
+      "y": 425.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Direct Debit"
+    },
+    {
+      "page": 3,
+      "x": 195.8,
+      "y": 414.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "e-bill"
+    },
+    {
+      "page": 3,
+      "x": 195.8,
+      "y": 404.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Pay on receipt"
+    },
+    {
+      "page": 3,
+      "x": 195.8,
+      "y": 393.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "of e-bill"
+    },
+    {
+      "page": 3,
+      "x": 452.1,
+      "y": 425.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "No contract"
+    },
+    {
+      "page": 3,
+      "x": 452.1,
+      "y": 414.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "No exit fee"
+    },
+    {
+      "page": 3,
+      "x": 260,
+      "y": 425.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "42.000p"
+    },
+    {
+      "page": 3,
+      "x": 321.3,
+      "y": 425.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "20.000p"
+    },
+    {
+      "page": 3,
+      "x": 384.5,
+      "y": 425.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "24.000p"
+    },
+    {
+      "page": 4,
+      "x": 62.362,
+      "y": 739.7,
+      "fontName": "F2",
+      "fontSize": 12,
+      "text": "Power NI"
+    },
+    {
+      "page": 4,
+      "x": 67.1,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "SUPPLIER"
+    },
+    {
+      "page": 4,
+      "x": 109.5,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "TARIFF NAME"
+    },
+    {
+      "page": 4,
+      "x": 195.8,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "PAYMENT &"
+    },
+    {
+      "page": 4,
+      "x": 195.8,
+      "y": 702.15,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "BILLING METHOD"
+    },
+    {
+      "page": 4,
+      "x": 260,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "DAY UNIT RATE"
+    },
+    {
+      "page": 4,
+      "x": 260,
+      "y": 702.15,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "PENCE PER"
+    },
+    {
+      "page": 4,
+      "x": 260,
+      "y": 692.9,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "UNIT/KWH"
+    },
+    {
+      "page": 4,
+      "x": 321.3,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "NIGHT UNIT RATE"
+    },
+    {
+      "page": 4,
+      "x": 321.3,
+      "y": 702.15,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "PENCE PER"
+    },
+    {
+      "page": 4,
+      "x": 321.3,
+      "y": 692.9,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "UNIT/KWH"
+    },
+    {
+      "page": 4,
+      "x": 384.5,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "STANDING"
+    },
+    {
+      "page": 4,
+      "x": 384.5,
+      "y": 702.15,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "CHARGE PENCE"
+    },
+    {
+      "page": 4,
+      "x": 384.5,
+      "y": 692.9,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "PER DAY"
+    },
+    {
+      "page": 4,
+      "x": 444.1,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "ADDITIONAL INFORMATION"
+    },
+    {
+      "page": 4,
+      "x": 67.1,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Power NI"
+    },
+    {
+      "page": 4,
+      "x": 109.5,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "EV Nightshift with"
+    },
+    {
+      "page": 4,
+      "x": 109.5,
+      "y": 662.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "monthly Direct Debit"
+    },
+    {
+      "page": 4,
+      "x": 109.5,
+      "y": 652.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "and online billing"
+    },
+    {
+      "page": 4,
+      "x": 195.8,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Direct Debit"
+    },
+    {
+      "page": 4,
+      "x": 195.8,
+      "y": 662.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "e-bill"
+    },
+    {
+      "page": 4,
+      "x": 452.1,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "6% discount up to £15 per"
+    },
+    {
+      "page": 4,
+      "x": 452.1,
+      "y": 662.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "quarter, equivalent to £60"
+    },
+    {
+      "page": 4,
+      "x": 452.1,
+      "y": 652.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "per year."
+    },
+    {
+      "page": 4,
+      "x": 452.1,
+      "y": 641.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "3,200 kWh for home energy"
+    },
+    {
+      "page": 4,
+      "x": 452.1,
+      "y": 630.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "use (75% day and 25%"
+    },
+    {
+      "page": 4,
+      "x": 452.1,
+      "y": 619.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "night)."
+    },
+    {
+      "page": 4,
+      "x": 452.1,
+      "y": 609.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "2,500 kWh for electric"
+    },
+    {
+      "page": 4,
+      "x": 452.1,
+      "y": 598.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "vehicle use ina year,"
+    },
+    {
+      "page": 4,
+      "x": 452.1,
+      "y": 587.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "charged at the night rate."
+    },
+    {
+      "page": 4,
+      "x": 452.1,
+      "y": 576.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "No fixed term contracts"
+    },
+    {
+      "page": 4,
+      "x": 452.1,
+      "y": 566.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "No exit fees"
+    },
+    {
+      "page": 4,
+      "x": 452.1,
+      "y": 555.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Paperless billing"
+    },
+    {
+      "page": 4,
+      "x": 452.1,
+      "y": 544.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "You can monitor your energy"
+    },
+    {
+      "page": 4,
+      "x": 452.1,
+      "y": 533.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "use"
+    },
+    {
+      "page": 4,
+      "x": 452.1,
+      "y": 523.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Access to Power NI Perks"
+    },
+    {
+      "page": 4,
+      "x": 260,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "39.570p"
+    },
+    {
+      "page": 4,
+      "x": 321.3,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "18.920p"
+    },
+    {
+      "page": 4,
+      "x": 384.5,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "14.420p"
+    },
+    {
+      "page": 5,
+      "x": 62.362,
+      "y": 739.7,
+      "fontName": "F2",
+      "fontSize": 12,
+      "text": "Share Energy"
+    },
+    {
+      "page": 5,
+      "x": 67.1,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "SUPPLIER"
+    },
+    {
+      "page": 5,
+      "x": 109.5,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "TARIFF NAME"
+    },
+    {
+      "page": 5,
+      "x": 195.8,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "PAYMENT &"
+    },
+    {
+      "page": 5,
+      "x": 195.8,
+      "y": 702.15,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "BILLING METHOD"
+    },
+    {
+      "page": 5,
+      "x": 260,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "DAY UNIT RATE"
+    },
+    {
+      "page": 5,
+      "x": 260,
+      "y": 702.15,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "PENCE PER"
+    },
+    {
+      "page": 5,
+      "x": 260,
+      "y": 692.9,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "UNIT/KWH"
+    },
+    {
+      "page": 5,
+      "x": 321.3,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "NIGHT UNIT RATE"
+    },
+    {
+      "page": 5,
+      "x": 321.3,
+      "y": 702.15,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "PENCE PER"
+    },
+    {
+      "page": 5,
+      "x": 321.3,
+      "y": 692.9,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "UNIT/KWH"
+    },
+    {
+      "page": 5,
+      "x": 384.5,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "STANDING"
+    },
+    {
+      "page": 5,
+      "x": 384.5,
+      "y": 702.15,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "CHARGE PENCE"
+    },
+    {
+      "page": 5,
+      "x": 384.5,
+      "y": 692.9,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "PER DAY"
+    },
+    {
+      "page": 5,
+      "x": 444.1,
+      "y": 711.4,
+      "fontName": "F2",
+      "fontSize": 6,
+      "text": "ADDITIONAL INFORMATION"
+    },
+    {
+      "page": 5,
+      "x": 67.1,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Share"
+    },
+    {
+      "page": 5,
+      "x": 67.1,
+      "y": 662.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Energy"
+    },
+    {
+      "page": 5,
+      "x": 109.5,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Share EV Keypad"
+    },
+    {
+      "page": 5,
+      "x": 195.8,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Prepayment"
+    },
+    {
+      "page": 5,
+      "x": 195.8,
+      "y": 662.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "meter"
+    },
+    {
+      "page": 5,
+      "x": 452.1,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "No fixed term"
+    },
+    {
+      "page": 5,
+      "x": 452.1,
+      "y": 662.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "No exit fee"
+    },
+    {
+      "page": 5,
+      "x": 260,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "36.490p"
+    },
+    {
+      "page": 5,
+      "x": 321.3,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "17.190p"
+    },
+    {
+      "page": 5,
+      "x": 384.5,
+      "y": 673.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "16.670p"
+    },
+    {
+      "page": 5,
+      "x": 67.1,
+      "y": 643.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Share"
+    },
+    {
+      "page": 5,
+      "x": 67.1,
+      "y": 632.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Energy"
+    },
+    {
+      "page": 5,
+      "x": 109.5,
+      "y": 643.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Share EV- Direct"
+    },
+    {
+      "page": 5,
+      "x": 109.5,
+      "y": 632.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "debit e-bill"
+    },
+    {
+      "page": 5,
+      "x": 109.5,
+      "y": 621.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Share EV- Pay on"
+    },
+    {
+      "page": 5,
+      "x": 109.5,
+      "y": 611.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "receipt of e-bill"
+    },
+    {
+      "page": 5,
+      "x": 195.8,
+      "y": 643.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Direct Debit"
+    },
+    {
+      "page": 5,
+      "x": 195.8,
+      "y": 632.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "e-bill"
+    },
+    {
+      "page": 5,
+      "x": 195.8,
+      "y": 621.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Pay on receipt"
+    },
+    {
+      "page": 5,
+      "x": 195.8,
+      "y": 611.2,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "of e-bill"
+    },
+    {
+      "page": 5,
+      "x": 452.1,
+      "y": 643.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "No exit fee"
+    },
+    {
+      "page": 5,
+      "x": 452.1,
+      "y": 632.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "No fixed term"
+    },
+    {
+      "page": 5,
+      "x": 260,
+      "y": 643.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "36.490p"
+    },
+    {
+      "page": 5,
+      "x": 321.3,
+      "y": 643.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "17.190p"
+    },
+    {
+      "page": 5,
+      "x": 384.5,
+      "y": 643.45,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "13.330p"
+    },
+    {
+      "page": 5,
+      "x": 67.1,
+      "y": 591.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Share"
+    },
+    {
+      "page": 5,
+      "x": 67.1,
+      "y": 580.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Energy"
+    },
+    {
+      "page": 5,
+      "x": 109.5,
+      "y": 591.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Share EV- Direct"
+    },
+    {
+      "page": 5,
+      "x": 109.5,
+      "y": 580.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "debit postal bill"
+    },
+    {
+      "page": 5,
+      "x": 195.8,
+      "y": 591.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "Direct Debit"
+    },
+    {
+      "page": 5,
+      "x": 195.8,
+      "y": 580.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "postal bill"
+    },
+    {
+      "page": 5,
+      "x": 452.1,
+      "y": 591.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "No fixed term"
+    },
+    {
+      "page": 5,
+      "x": 452.1,
+      "y": 580.95,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "No exit fee"
+    },
+    {
+      "page": 5,
+      "x": 260,
+      "y": 591.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "36.490p"
+    },
+    {
+      "page": 5,
+      "x": 321.3,
+      "y": 591.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "17.190p"
+    },
+    {
+      "page": 5,
+      "x": 384.5,
+      "y": 591.7,
+      "fontName": "F1",
+      "fontSize": 7,
+      "text": "13.330p"
+    },
+    {
+      "page": 6,
+      "x": 69.9,
+      "y": 731.9,
+      "fontName": "F1",
+      "fontSize": 8,
+      "text": "This table is a guide using the latest tariffs provided by electricity suppliers. The amount you pay per unit should be"
+    },
+    {
+      "page": 6,
+      "x": 69.9,
+      "y": 719.6,
+      "fontName": "F1",
+      "fontSize": 8,
+      "text": "on your most recent bill or you can get this information from your current supplier. You should contact your"
+    },
+    {
+      "page": 6,
+      "x": 69.9,
+      "y": 707.3,
+      "fontName": "F1",
+      "fontSize": 8,
+      "text": "preferred supplier to obtain more information about their tariffs, discounts and terms and conditions"
+    },
+    {
+      "page": 6,
+      "x": 69.9,
+      "y": 687,
+      "fontName": "F1",
+      "fontSize": 8,
+      "text": "Prices for 17/12/2026 including VAT of 5%. Some tariffs may be available to new customers only. (Annual cost is"
+    },
+    {
+      "page": 6,
+      "x": 69.9,
+      "y": 674.7,
+      "fontName": "F1",
+      "fontSize": 8,
+      "text": "calculated using a typical annual consumption of 3,200kWh and is based on unit rate and standing charge where"
+    },
+    {
+      "page": 6,
+      "x": 69.9,
+      "y": 662.4,
+      "fontName": "F1",
+      "fontSize": 8,
+      "text": "applicable including VAT at 5%)"
+    }
+  ]
+}

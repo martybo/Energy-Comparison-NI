@@ -100,7 +100,7 @@ dataset, reconciles it against the published one and opens a pull request for
 review — see [`docs/EXTRACTION.md`](docs/EXTRACTION.md).
 
 If the Consumer Council site refuses the automated download, as it has since
-December 2026, the extraction opens an issue asking for the two PDFs to be
+December 2026, the extraction opens an issue asking for the three PDFs to be
 uploaded by hand. Uploading them to [`manual-source/`](manual-source/README.md)
 runs the same extraction on them.
 

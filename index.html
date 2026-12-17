@@ -85,6 +85,14 @@
       color:var(--brand-dark); background:var(--brand-light); border:1px solid var(--brand);
       border-radius:999px; padding:2px 7px;
     }
+    .ev-tag {
+      display:inline-block; margin-left:8px; vertical-align:middle;
+      font-size:0.66rem; font-weight:700; text-transform:uppercase; letter-spacing:.03em;
+      color:var(--ok); background:var(--okbg); border:1px solid #a9cfa9;
+      border-radius:999px; padding:2px 7px;
+    }
+    .check { display:flex; align-items:center; gap:8px; font-size:0.95rem; color:var(--ink); margin:0; }
+    .check input { width:auto; }
     .supplier { color:var(--muted); font-size:0.9rem; }
     .headline { font-size:1.3rem; font-weight:600; white-space:nowrap; }
     .headline small { display:block; font-weight:400; font-size:0.8rem; color:var(--muted); white-space:normal; }
@@ -199,13 +207,17 @@
         </div>
       </div>
       <p class="hint">Leave this on “all” to see whether changing how you pay would save you money.</p>
+      <div id="evControl" hidden>
+        <label class="check" for="includeEv"><input type="checkbox" id="includeEv" checked> Include EV tariffs</label>
+        <p class="hint">EV tariffs are day/night tariffs like Economy 7. Some need an electric vehicle, and their cheap-rate hours can differ.</p>
+      </div>
     </fieldset>
 
     <button type="submit">Compare tariffs</button>
     <p class="err" id="inputError" hidden role="alert"></p>
   </form>
 
-  <h2 class="section-heading">Best Economy 7 tariffs for your usage</h2>
+  <h2 class="section-heading" id="e7Heading">Best Economy 7 tariffs for your usage</h2>
   <div aria-live="polite">
     <p class="sub" id="resultsHeading"></p>
     <div id="results"></div>
@@ -231,6 +243,7 @@
 <script type="module">
 import { compare, usageFromAnnualSplit, usageFromAnnualDayNight, compareMeterTypes, TIE_EPSILON } from './src/calc.js';
 import { loadValidated } from './src/validate.js';
+import { withEvTariffs, EV_TARIFF_CAVEAT } from './src/ev.js';
 import {
   gbp, year1Monthly, ongoingHeadline, ongoingMonthly, creditSummary, conditionSummary,
   datasetStatus, paymentMethodSummary, paymentMethodOptions, capSummary, capLimitation, rateLine,
@@ -243,6 +256,11 @@ let active = null;
  *  dataset has been published yet, and the whole comparison section simply
  *  does not appear — never a fabricated or empty-looking result. */
 let activeStandard = null;
+/** EV tariff dataset. Optional, like the standard one: absent until the first
+ *  EV dataset is published, and then shown in the Economy 7 ranking. */
+let activeEv = null;
+/** Ids of the EV tariffs in the ranking currently shown, to label them. */
+let evIds = new Set();
 
 /** Build DOM nodes rather than HTML strings: tariff data is never parsed as markup. */
 function el(tag, className, text) {
@@ -307,6 +325,8 @@ function renderResult(result, rank, labels, isCheapest) {
   left.appendChild(el('span', 'rank', `${rank}. `));
   left.appendChild(el('span', 'name', result.name));
   if (isCheapest) left.appendChild(el('span', 'cheapest-tag', 'Cheapest'));
+  const isEv = evIds.has(result.id);
+  if (isEv) left.appendChild(el('span', 'ev-tag', 'EV tariff'));
   left.appendChild(el('div', 'supplier', `${result.supplier} · ${paymentMethodSummary(result, labels)}`));
   const right = el('div', 'headline', gbp(result.year1.total));
   right.appendChild(el('small', null, 'estimated Year 1'));
@@ -339,6 +359,7 @@ function renderResult(result, rank, labels, isCheapest) {
 
   const conditions = conditionSummary(result);
   if (conditions.length) card.appendChild(el('div', 'cond', conditions.join(' · ')));
+  if (isEv) card.appendChild(el('div', 'cond', EV_TARIFF_CAVEAT));
 
   const rates = el('div', 'rates', rateLine(result));
   const dearer = (result.alternativePaymentMethods || []).filter((a) => !a.sameCost);
@@ -405,7 +426,7 @@ function compareSide(label, res, isWinner) {
 
 function renderCompareStrip(v) {
   const strip = el('div', 'compare-strip');
-  strip.appendChild(compareSide('Economy 7', v.economy7, v.verdict === 'economy7'));
+  strip.appendChild(compareSide(evIds.size ? 'Economy 7 / EV' : 'Economy 7', v.economy7, v.verdict === 'economy7'));
   strip.appendChild(el('div', 'compare-vs', 'vs'));
   strip.appendChild(compareSide('24-hour', v.standard, v.verdict === 'standard'));
   return strip;
@@ -442,6 +463,7 @@ function renderMeterTypeSection(usage, paymentMethod, e7Res) {
   ageNote.textContent = e7Date === stdDate
     ? `Both tariff families use rates effective from ${e7Date}.`
     : `Economy 7 rates effective from ${e7Date || 'an unknown date'}. 24-hour rates effective from ${stdDate || 'an unknown date'}.`;
+  if (evIds.size) ageNote.textContent += ` EV rates effective from ${activeEv.report.dataset.effective_from || 'an unknown date'}.`;
   card.appendChild(ageNote);
 }
 
@@ -464,7 +486,10 @@ function run(event) {
   updateUsageHint();
 
   const paymentMethod = $('paymentMethod').value || null;
-  const res = compare(active.dataset, { usage, paymentMethod, limit: 10 });
+  const combined = withEvTariffs(active.dataset, activeEv && $('includeEv').checked ? activeEv.dataset : null);
+  evIds = combined.evIds;
+  $('e7Heading').textContent = evIds.size ? 'Best Economy 7 and EV tariffs for your usage' : 'Best Economy 7 tariffs for your usage';
+  const res = compare(combined.dataset, { usage, paymentMethod, limit: 10 });
   if (res.results.length === 0) {
     $('resultsHeading').textContent = 'No tariffs match';
     results.appendChild(emptyState('No tariff in this dataset is sold on the payment method you selected. Try “all payment methods”.'));
@@ -472,7 +497,7 @@ function run(event) {
     $('resultsHeading').textContent = res.results.length < res.totalConsidered
       ? `Cheapest ${res.results.length} of ${res.totalConsidered} tariffs, by estimated Year 1 cost`
       : `All ${res.totalConsidered} matching tariffs, by estimated Year 1 cost`;
-    renderResultList(results, res.results, res.paymentMethodLabels, 'Economy 7');
+    renderResultList(results, res.results, res.paymentMethodLabels, evIds.size ? 'Economy 7 and EV' : 'Economy 7');
   }
 
   // compareMeterTypes only reads the cheapest result (index 0), and compare()
@@ -510,14 +535,17 @@ async function init() {
       ? 'Rates exclude VAT, so your bill will be higher than the figures shown.'
       : 'Whether these rates include VAT is not recorded in the dataset, so the totals may be understated.';
 
-  const supplierNotes = Object.entries(active.dataset.supplier_notes || {});
-  if (supplierNotes.length) {
-    const ul = el('ul');
-    ul.style.cssText = 'margin:8px 0 0;padding-left:18px';
-    for (const [supplier, note] of supplierNotes) {
-      ul.appendChild(el('li', null, `${supplier}: ${note}`));
+  let notesUl = null;
+  const notesList = () => {
+    if (!notesUl) {
+      notesUl = el('ul');
+      notesUl.style.cssText = 'margin:8px 0 0;padding-left:18px';
+      $('conditionsNote').after(notesUl);
     }
-    $('conditionsNote').after(ul);
+    return notesUl;
+  };
+  for (const [supplier, note] of Object.entries(active.dataset.supplier_notes || {})) {
+    notesList().appendChild(el('li', null, `${supplier}: ${note}`));
   }
 
   $('conditionsNote').textContent = report.dataset.conditions_verified === false
@@ -535,8 +563,32 @@ async function init() {
     activeStandard = null;
   }
 
+  // The EV dataset is optional in the same way. When present, its date is
+  // added to the banner, which takes the more serious of the two levels:
+  // stale EV rates must not sit unflagged beside current Economy 7 ones.
+  try {
+    const evPointer = await fetch('data/latest-ev.json').then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
+    const evRaw = await fetch(`data/${evPointer.dataset}`).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
+    activeEv = loadValidated(evRaw);
+    if (activeEv.dataset.tariffs.length === 0) activeEv = null;
+  } catch {
+    activeEv = null;
+  }
+  if (activeEv) {
+    $('evControl').hidden = false;
+    const evStatus = datasetStatus(activeEv.report.dataset);
+    const rank = { ok: 0, warn: 1, error: 2 };
+    const level = rank[evStatus.level] > rank[status.level] ? evStatus.level : status.level;
+    setBanner($('dataBanner'), level, `${message} EV tariffs: ${evStatus.message.replace(/^These rates/, 'these rates').replace(/^Rates/, 'rates')}`);
+    const { skipped } = withEvTariffs(active.dataset, activeEv.dataset);
+    if (skipped.length) console.warn('EV tariffs left out because an Economy 7 tariff has the same id:', skipped);
+    for (const [supplier, note] of Object.entries(activeEv.dataset.supplier_notes || {})) {
+      notesList().appendChild(el('li', null, `${supplier} (EV): ${note}`));
+    }
+  }
+
   const select = $('paymentMethod');
-  for (const { value, label } of paymentMethodOptions(active.dataset, activeStandard?.dataset)) {
+  for (const { value, label } of paymentMethodOptions(active.dataset, activeStandard?.dataset, activeEv?.dataset)) {
     const option = el('option', null, label);
     option.value = value;
     select.appendChild(option);
@@ -544,6 +596,7 @@ async function init() {
 
   $('form').addEventListener('submit', run);
   $('paymentMethod').addEventListener('change', run);
+  $('includeEv').addEventListener('change', run);
   for (const input of document.querySelectorAll('#estimateInputs input, #actualInputs input')) {
     input.addEventListener('input', updateUsageHint);
   }
