@@ -427,9 +427,10 @@ node scripts/extract/dump-text-items.mjs standard /tmp/standard.pdf
 
 `.github/workflows/tariff-extraction.yml`, scheduled on the 2nd and 16th — the
 day after the monitor's own checks, so a change it has already recorded is
-extracted on the next run rather than racing it. `workflow_dispatch` takes a
-`use_fixtures` input for exercising the workflow itself without touching the
-live site.
+extracted on the next run rather than racing it. It also runs when PDFs are
+uploaded to `manual-source/` on `main` (see [Manual upload](#manual-upload)).
+`workflow_dispatch` takes a `source` input: `live` (the default), `manual`, or
+`fixtures` for exercising the workflow itself without touching the live site.
 
 It runs the test suite, runs the pipeline, uploads the candidate directory as an
 artefact on every run including a failed one, then does only what
@@ -469,6 +470,41 @@ it, avoid GitHub's closing keywords (`close`, `fix`, `resolve` followed by
 `#N`) unless closing that issue or pull request on merge is intended: a
 description saying "close #29 once the new candidate exists" closed #29 the
 moment the pull request carrying it was merged.
+
+### Manual upload
+
+Since December 2026 the Consumer Council site has answered GitHub's runners
+with HTTP 403, so a scheduled run ends `source_unavailable`. It still fails,
+and it also opens one issue, *"Automatic tariff download refused — upload the
+PDFs manually"*. Later refusals comment on that issue rather than opening
+another. A person closes it when the update is done. The steps are in
+[`manual-source/README.md`](../manual-source/README.md): download both PDFs,
+name them `economy7.pdf` and `standard.pdf`, and upload them to
+`manual-source/`.
+
+The upload runs the same pipeline with `--manual manual-source`. Nothing
+downstream is different: the same table schemas, mapping, validator,
+reconciliation, outcome policy and candidate tests apply, and a change still
+only reaches `data/` through a reviewed merge. Differences:
+
+- Both files are required. A missing one is `source_unavailable`
+  (`MANUAL_PDF_MISSING`), and the message lists the PDFs that were found, so a
+  misnamed upload is easy to spot.
+- A file without the `%PDF-` signature is refused (`NOT_A_PDF`), as a download
+  would be.
+- The provenance records `supplied: manual_upload`, the commit that carried the
+  file, its size and its stable content hash, in place of a URL and fetch
+  time.
+- The candidate branch is suffixed `-manual`, and the pull request says the
+  PDFs were uploaded rather than downloaded.
+- It does not get around the site's refusal. The workflow never disguises
+  itself as a browser or routes its requests elsewhere; a person downloads the
+  tables as any visitor would.
+
+A source dated before the published dataset is refused in every mode
+(`SOURCE_OLDER_THAN_PUBLISHED`, an `extraction_failed` outcome), so an old PDF
+can never replace newer published prices. A same-date correction is still
+published beside the original under a revision suffix.
 
 ### Repository settings it needs
 

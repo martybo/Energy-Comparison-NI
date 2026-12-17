@@ -3,12 +3,16 @@
  * Runs the whole extraction and says what it concluded.
  *
  * Usage:
- *   node scripts/extract/run-pipeline.mjs --out <dir> [--live] [--pdf <family>=<path>] [--decisions <file>]
+ *   node scripts/extract/run-pipeline.mjs --out <dir> [--live | --manual <dir>] [--pdf <family>=<path>] [--decisions <file>]
  *
  * With no source option each family is read from its committed text-item
  * fixture, so the pipeline is reproducible offline and in tests. `--live`
  * discovers and downloads the current PDFs the same way the source monitor
- * does; `--pdf` reads one from disk.
+ * does; `--pdf` reads one from disk. `--manual <dir>` reads both families from
+ * PDFs a person downloaded and uploaded (see manual-source/README.md), for
+ * when the live site refuses the automated download: `<dir>/economy7.pdf` and
+ * `<dir>/standard.pdf`, both required, because a run that read only one table
+ * has an incomplete picture and proposes nothing.
  *
  * What it writes depends on what it concluded, and only a clean change is
  * allowed to produce a dataset. See scripts/extract/outcomes.mjs. Nothing
@@ -18,7 +22,7 @@
  * the candidate directory for a reviewer to merge, never into data/ here.
  */
 
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { extractTextItems, PdfExtractionError } from './pdf-text.mjs';
@@ -28,7 +32,8 @@ import { reconcile, renderReconciliation } from './reconcile.mjs';
 import { OUTCOMES, classifyFamily, classifyRun, failedFamily, validatorFailure } from './outcomes.mjs';
 import { TARIFF_FAMILIES } from '../source-monitor/sources.mjs';
 import { fetchText, fetchBinary, SourceFetchError } from '../source-monitor/fetch-utils.mjs';
-import { SourceDiscoveryError } from '../source-monitor/discover.mjs';
+import { SourceDiscoveryError, assertIsPdf } from '../source-monitor/discover.mjs';
+import { sha256Hex, stableContentBytes } from '../source-monitor/hash.mjs';
 import { fetchCurrentPdf } from './live-source.mjs';
 import { validateDataset } from '../../src/validate.js';
 import { publicationNames } from './publication.mjs';
@@ -71,10 +76,14 @@ const TIMEOUT_MS = 30_000;
 const DEFAULT_DECISIONS_PATH = 'scripts/extract/source-decisions.json';
 
 function parseArgs(argv) {
-  const args = { out: null, live: false, pdfs: new Map(), decisions: DEFAULT_DECISIONS_PATH };
+  const args = { out: null, live: false, manual: null, pdfs: new Map(), decisions: DEFAULT_DECISIONS_PATH };
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === '--out') args.out = argv[++i];
     else if (argv[i] === '--live') args.live = true;
+    else if (argv[i] === '--manual') {
+      args.manual = argv[++i];
+      if (!args.manual) throw new Error('--manual expects a directory');
+    }
     else if (argv[i] === '--decisions') args.decisions = argv[++i];
     else if (argv[i] === '--pdf') {
       const [family, path] = (argv[++i] ?? '').split('=');
@@ -83,8 +92,36 @@ function parseArgs(argv) {
     } else throw new Error(`Unknown argument "${argv[i]}"`);
   }
   if (!args.out) throw new Error('--out <dir> is required');
+  if (args.live && args.manual) throw new Error('--live and --manual are alternatives; give one');
   return args;
 }
+
+/**
+ * Reads a PDF from disk and records where it came from. A file a person
+ * supplied is held to the same checks as a download: it must carry the PDF
+ * signature, and its stable content hash is recorded so the published
+ * provenance can be matched to the exact document that was read.
+ */
+function readPdfFile(path, kind) {
+  const buffer = readFileSync(path);
+  assertIsPdf(buffer, path);
+  return {
+    extraction: extractTextItems(buffer),
+    origin: path,
+    provenance: {
+      supplied: kind,
+      path,
+      // The commit that carried the upload, when run by the workflow.
+      supplied_in_commit: process.env.GITHUB_SHA ?? null,
+      read_at: new Date().toISOString(),
+      pdf_bytes: buffer.length,
+      stable_content_sha256: sha256Hex(stableContentBytes(buffer))
+    }
+  };
+}
+
+/** The PDF a person is expected to upload for one family, by fixed name. */
+const manualPdfName = (familyId) => `${familyId}.pdf`;
 
 /**
  * Obtains the positioned text layer for one family. Discovery and download
@@ -94,7 +131,24 @@ function parseArgs(argv) {
  */
 async function readSource(familyId, args) {
   const pdfPath = args.pdfs.get(familyId);
-  if (pdfPath) return { extraction: extractTextItems(readFileSync(pdfPath)), origin: pdfPath };
+  if (pdfPath) return readPdfFile(pdfPath, 'local_file');
+
+  if (args.manual) {
+    const path = join(args.manual, manualPdfName(familyId));
+    if (!existsSync(path)) {
+      const present = existsSync(args.manual)
+        ? readdirSync(args.manual).filter((name) => name.toLowerCase().endsWith('.pdf'))
+        : [];
+      const error = new SourceFetchError(
+        `No ${manualPdfName(familyId)} in ${args.manual}/. Upload both Consumer Council PDFs, named economy7.pdf and standard.pdf` +
+          (present.length ? ` (found: ${present.join(', ')})` : ' (no PDFs found)'),
+        { path, present }
+      );
+      error.code = 'MANUAL_PDF_MISSING';
+      throw error;
+    }
+    return readPdfFile(path, 'manual_upload');
+  }
 
   if (!args.live) {
     const fixture = JSON.parse(readFileSync(FAMILIES[familyId].fixture, 'utf8'));
@@ -150,6 +204,24 @@ for (const familyId of Object.keys(FAMILIES)) {
   } catch (error) {
     if (!(error instanceof MappingError)) throw error;
     families.push(failedFamily(familyId, OUTCOMES.EXTRACTION_FAILED, error));
+    continue;
+  }
+
+  // A source dated before what is already published is never proposed as an
+  // update, whatever it contains: publishing it would replace newer prices
+  // with older ones. This matters most for a manually uploaded PDF, where an
+  // old download is an easy mistake, but a live page that went backwards
+  // deserves the same stop. Same-date corrections are still allowed and are
+  // published beside the original under a revision suffix.
+  const candidateDate = candidate.dataset.dataset.effective_from;
+  const publishedDate = published.dataset?.effective_from;
+  if (publishedDate && candidateDate < publishedDate) {
+    const error = new Error(
+      `The source is dated ${candidateDate}, earlier than the published ${publishedFile} (${publishedDate}). ` +
+        'Nothing older than the published data is proposed; check that the current Consumer Council PDF was used.'
+    );
+    error.code = 'SOURCE_OLDER_THAN_PUBLISHED';
+    families.push({ ...failedFamily(familyId, OUTCOMES.EXTRACTION_FAILED, error), source_origin: read.origin, comparison_date: candidateDate });
     continue;
   }
 
